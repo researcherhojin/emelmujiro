@@ -8,6 +8,7 @@ Retiring the release number is not a statement about API compatibility. `backend
 
 ## Merged since [1.0.0]
 
+- test(frontend): add dedicated unit tests for `Toast`, `MarkdownRenderer`, and `LoginPage`, and clear `BlogDetail`'s post-delete navigation timer on unmount.
 - refactor(backend): split `backend/api/tests.py` (4,865 lines, 68 test classes) into 7 domain modules under `backend/api/tests/` (`test_blog`, `test_contact_newsletter`, `test_auth`, `test_admin`, `test_notifications`, `test_security_middleware`, `test_models_serializers`), re-exporting `BlogPostAPITestCase` in `__init__.py` to keep existing single-test commands working, and update `codecov.yml`, `cspell.json`, and `.github/labeler.yml` paths.
 - chore(frontend): align `react` (`^19.3.1`) with `react-dom` and `vitest`/`@vitest/ui` (`^5.1.2`) with `@vitest/coverage-v8` in manifests, eliminate all 20 React `act(...)` warnings across 7 Vitest test files, and clean up `BlogEditor` shared field classes and post-save navigation timer unmount cleanup.
 - deps(frontend): align all 12 `@tiptap/*` packages and the root `overrides["@tiptap/core"]` to `^3.35.0` (resolving `3.35.1` with 0 nested copies, replacing #840) and bump `@typescript-eslint/parser` to `^8.74.0` to match `@typescript-eslint/eslint-plugin` (replacing #849) after merging #848 (`ipython` 9.19.1), #853 (`lucide-react` 1.81.0), #842 (`vite` 8.4.0), #846 (`react-helmet-async` 3.2.0), and #851 (`@typescript-eslint/eslint-plugin` 8.74.0).

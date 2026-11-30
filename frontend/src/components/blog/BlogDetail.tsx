@@ -1,4 +1,13 @@
-import React, { lazy, Suspense, useEffect, useMemo, useState, useCallback, memo } from 'react';
+import React, {
+  lazy,
+  Suspense,
+  useEffect,
+  useMemo,
+  useState,
+  useCallback,
+  useRef,
+  memo,
+} from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams, useNavigate } from 'react-router';
 import { ArrowLeft, Eye, EyeOff, Trash2, Pencil } from 'lucide-react';
@@ -49,7 +58,16 @@ const BlogDetailPage: React.FC = memo(() => {
   const showsEnglish = translated && Boolean(i18n.language?.startsWith('en'));
   const isAdmin = user?.role === 'admin';
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const deleteTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const { toast, showToast } = useToast();
+
+  useEffect(() => {
+    return () => {
+      if (deleteTimerRef.current) {
+        clearTimeout(deleteTimerRef.current);
+      }
+    };
+  }, []);
 
   const handleTogglePublish = useCallback(async () => {
     if (!slug) return;
@@ -69,7 +87,7 @@ const BlogDetailPage: React.FC = memo(() => {
     try {
       await api.deleteBlogPost(slug);
       showToast(t('blogAdmin.deleted'), 'success');
-      setTimeout(() => localizedNavigate('/insights'), 500);
+      deleteTimerRef.current = setTimeout(() => localizedNavigate('/insights'), 500);
     } catch (err) {
       logger.error('Failed to delete post:', err);
       showToast(t('blogAdmin.deleteError'), 'error');
