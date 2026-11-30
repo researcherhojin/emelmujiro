@@ -36,6 +36,8 @@ Invariants only. Grep the code for everything else. Single app `api/`; `config/`
 
 ## Testing
 
+API unit and integration tests are split into 7 domain modules under `backend/api/tests/` (`test_blog.py`, `test_contact_newsletter.py`, `test_auth.py`, `test_admin.py`, `test_notifications.py`, `test_security_middleware.py`, `test_models_serializers.py`), plus focused security suites (`test_security.py`, `test_upload_security.py`, `test_review_regressions.py`). `backend/api/tests/__init__.py` re-exports `BlogPostAPITestCase` so `manage.py test api.tests.BlogPostAPITestCase` stays valid without duplicating discovery.
+
 Use `DATABASE_URL=""` for the default SQLite suite. For PostgreSQL verification, point `DATABASE_URL` at an isolated local instance with permission to create a test database. Keep `GenericIPAddressField` fixtures valid on both engines. See [Django's test database documentation](https://docs.djangoproject.com/en/6.1/topics/testing/overview/#the-test-database) and the [translation follow-up](../../docs/intents/backend/security-review-fixes.md).
 
 **Backend test output is intentionally noisy** — `ERROR`/`WARNING` lines come from negative-path tests (XSS/SQL/path-traversal middleware, SMTP/DB failure paths, JWT invalid tokens, reCAPTCHA fallbacks, blocked IPs). Trust `Ran N tests OK` + exit code 0, not the absence of log lines.
