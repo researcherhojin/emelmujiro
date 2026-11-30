@@ -59,7 +59,7 @@
     "source-map-explorer": "^2.5.3",
     "tailwindcss": "^4.3.5",
     "typescript": "^6.0.3",
-    "vite": "^8.3.8"
+    "vite": "^8.4.0"
   },
   "scripts": {
     "dev": "vite",
