@@ -54,7 +54,7 @@ ignore:
   - "**/*.spec.*"
   - "**/test-utils/**"
   - "frontend/src/setupTests.ts"
-  - "backend/api/tests.py"
+  - "backend/api/tests/**"
   - "backend/api/test_*.py"
   - "backend/api/tests_urls.py"
   - "backend/api/migrations/**"

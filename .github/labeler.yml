@@ -16,7 +16,7 @@ tests:
       - any-glob-to-any-file:
           - "frontend/src/**/__tests__/**"
           - "frontend/e2e/**"
-          - "backend/api/tests.py"
+          - "backend/api/tests/**"
 
 ci:
   - changed-files:
