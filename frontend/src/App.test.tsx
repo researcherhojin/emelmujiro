@@ -32,23 +32,36 @@ describe('App Component', () => {
       })),
     });
   });
-  test('renders without crashing', () => {
-    expect(() => render(<App />)).not.toThrow();
+  test('renders without crashing', async () => {
+    await expect(
+      act(async () => {
+        render(<App />);
+      })
+    ).resolves.not.toThrow();
   });
 
-  test('app initializes correctly', () => {
-    const { container } = render(<App />);
+  test('app initializes correctly', async () => {
+    let container!: HTMLElement;
+    await act(async () => {
+      ({ container } = render(<App />));
+    });
     expect(container.firstChild).toBeTruthy();
   });
 
-  test('app structure is rendered', () => {
-    const { container } = render(<App />);
+  test('app structure is rendered', async () => {
+    let container!: HTMLElement;
+    await act(async () => {
+      ({ container } = render(<App />));
+    });
     expect(container.innerHTML.length).toBeGreaterThan(0);
   });
 
-  test('app has proper context providers', () => {
+  test('app has proper context providers', async () => {
     // Rendering without error proves all providers are correctly nested
-    const { container } = render(<App />);
+    let container!: HTMLElement;
+    await act(async () => {
+      ({ container } = render(<App />));
+    });
     expect(container).toBeInTheDocument();
   });
 

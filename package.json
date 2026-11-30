@@ -24,7 +24,7 @@
   },
   "devDependencies": {
     "@vitest/coverage-v8": "^5.1.2",
-    "@vitest/ui": "^5.1.1",
+    "@vitest/ui": "^5.1.2",
     "concurrently": "^10.0.7",
     "cspell": "^10.5.2",
     "eslint": "^10.15.0",
@@ -32,7 +32,7 @@
     "knip": "^6.46.1",
     "lint-staged": "^17.6.2",
     "prettier": "^3.10.1",
-    "vitest": "^5.1.1"
+    "vitest": "^5.1.2"
   },
   "engines": {
     "node": ">=24.0.0",

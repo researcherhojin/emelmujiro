@@ -193,18 +193,24 @@ describe('BlogSearch', () => {
 
   it('clears search on clear button click', async () => {
     const onSearch = vi.fn();
-    renderWithProviders(<BlogSearch onSearch={onSearch} />);
+    await act(async () => {
+      renderWithProviders(<BlogSearch onSearch={onSearch} />);
+    });
 
     const input = screen.getByPlaceholderText('blog.searchPlaceholder') as HTMLInputElement;
 
     // Type some text
-    fireEvent.change(input, { target: { value: 'React' } });
+    await act(async () => {
+      fireEvent.change(input, { target: { value: 'React' } });
+    });
     expect(input.value).toBe('React');
 
     // Clear button should appear when there's text
     const clearButton = screen.queryByRole('button', { name: /clear/i });
     if (clearButton) {
-      fireEvent.click(clearButton);
+      await act(async () => {
+        fireEvent.click(clearButton);
+      });
       expect(input.value).toBe('');
     }
   });
@@ -310,12 +316,16 @@ describe('BlogSearch', () => {
     });
   });
 
-  it('updates search term', () => {
-    renderWithProviders(<BlogSearch onSearch={vi.fn()} />);
+  it('updates search term', async () => {
+    await act(async () => {
+      renderWithProviders(<BlogSearch onSearch={vi.fn()} />);
+    });
 
     const input = screen.getByPlaceholderText('blog.searchPlaceholder') as HTMLInputElement;
 
-    fireEvent.change(input, { target: { value: 'TypeScript' } });
+    await act(async () => {
+      fireEvent.change(input, { target: { value: 'TypeScript' } });
+    });
     expect(input.value).toBe('TypeScript');
   });
 

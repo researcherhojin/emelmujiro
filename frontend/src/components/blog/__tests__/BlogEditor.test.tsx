@@ -246,7 +246,9 @@ describe('BlogEditor Component', () => {
       fireEvent.click(saveButton);
 
       // Flush the async createBlogPost promise
-      await vi.advanceTimersByTimeAsync(0);
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(0);
+      });
 
       expect(mockCreateBlogPost).toHaveBeenCalled();
 
@@ -254,7 +256,9 @@ describe('BlogEditor Component', () => {
       expect(mockNavigate).not.toHaveBeenCalledWith('/insights');
 
       // Advance timers past the 500ms setTimeout
-      await vi.advanceTimersByTimeAsync(500);
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(500);
+      });
 
       // localizedNavigate('/blog') -> navigate('/insights') for Korean default
       expect(mockNavigate).toHaveBeenCalledWith('/insights');
@@ -440,9 +444,11 @@ describe('BlogEditor Component', () => {
       });
 
       // Simulate content
-      if (mockEditorOnChange) {
-        mockEditorOnChange('<p>Updated</p>', 'Updated');
-      }
+      act(() => {
+        if (mockEditorOnChange) {
+          mockEditorOnChange('<p>Updated</p>', 'Updated');
+        }
+      });
 
       const saveButton = screen.getByRole('button', { name: /update/i });
       fireEvent.click(saveButton);

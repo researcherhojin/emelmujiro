@@ -374,10 +374,12 @@ describe('BlogListPage', () => {
       expect(screen.getAllByTestId(/blog-card/).length).toBe(2);
     });
 
-    it('reverts to category filter when search cleared with same posts reference (line 59)', () => {
+    it('reverts to category filter when search cleared with same posts reference (line 59)', async () => {
       const posts = makePosts(4);
       mockBlogContext.posts = posts as never[];
-      renderPage();
+      await act(async () => {
+        renderPage();
+      });
 
       // Perform search first
       act(() => {

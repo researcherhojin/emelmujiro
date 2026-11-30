@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 
 // Override global i18n mock — this test needs custom t() behavior
@@ -217,8 +217,10 @@ describe('BlogComments', () => {
     expect(screen.getByText('blog.writeReply')).toBeInTheDocument();
   });
 
-  it('validates required fields', () => {
-    render(<BlogComments postId="1" />);
+  it('validates required fields', async () => {
+    await act(async () => {
+      render(<BlogComments postId="1" />);
+    });
     const submitButton = screen.getByText('blog.writeComment');
     fireEvent.click(submitButton);
     // createComment should not be called with empty fields
@@ -228,7 +230,9 @@ describe('BlogComments', () => {
   // --- NEW TEST CASES ---
 
   it('does not submit comment when name is empty but content is filled', async () => {
-    render(<BlogComments postId="1" />);
+    await act(async () => {
+      render(<BlogComments postId="1" />);
+    });
 
     const contentInput = screen.getByPlaceholderText('blog.commentPlaceholder');
     fireEvent.change(contentInput, { target: { value: 'Some content' } });
@@ -238,7 +242,9 @@ describe('BlogComments', () => {
   });
 
   it('does not submit comment when content is empty but name is filled', async () => {
-    render(<BlogComments postId="1" />);
+    await act(async () => {
+      render(<BlogComments postId="1" />);
+    });
 
     const nameInput = screen.getByPlaceholderText('blog.namePlaceholder');
     fireEvent.change(nameInput, { target: { value: 'Author' } });
@@ -248,7 +254,9 @@ describe('BlogComments', () => {
   });
 
   it('does not submit comment when content is whitespace only', async () => {
-    render(<BlogComments postId="1" />);
+    await act(async () => {
+      render(<BlogComments postId="1" />);
+    });
 
     const nameInput = screen.getByPlaceholderText('blog.namePlaceholder');
     const contentInput = screen.getByPlaceholderText('blog.commentPlaceholder');

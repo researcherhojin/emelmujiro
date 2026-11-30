@@ -451,7 +451,9 @@ describe('BlogInteractions Component', () => {
       fireEvent.click(screen.getByText('blog.copyLink'));
 
       // Wait for clipboard promise to resolve and setCopiedLink(true)
-      await vi.advanceTimersByTimeAsync(0);
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(0);
+      });
 
       // Menu is closed now, reopen it — copiedLink is still true (timeout is 2000ms)
       fireEvent.click(screen.getByText('blog.share'));
@@ -471,7 +473,9 @@ describe('BlogInteractions Component', () => {
       fireEvent.click(screen.getByText('blog.copyLink'));
 
       // Wait for clipboard promise to resolve and setCopiedLink(true)
-      await vi.advanceTimersByTimeAsync(0);
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(0);
+      });
 
       // Reopen the share menu to see the copied state
       fireEvent.click(screen.getByText('blog.share'));

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router';
 import { Save, Eye, EyeOff, ArrowLeft } from 'lucide-react';
@@ -34,6 +34,9 @@ const CATEGORY_KEYS = [
   { value: 'other', labelKey: 'blogEditor.categoryOther' },
 ] as const;
 
+const FIELD_BASE_CLASS =
+  'rounded-lg text-sm border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 dark:text-gray-200 focus:outline-hidden focus:ring-2 focus:ring-blue-500';
+
 /**
  * English-translation state of the post being edited, from the read API.
  * 'current': the English page is served; a Korean title/description/body edit
@@ -67,7 +70,16 @@ const BlogEditor: React.FC = () => {
   const [saving, setSaving] = useState(false);
   const [loading, setLoading] = useState(isEditMode);
   const [translationState, setTranslationState] = useState<TranslationState>('none');
+  const navigateTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const { toast, showToast } = useToast();
+
+  useEffect(() => {
+    return () => {
+      if (navigateTimerRef.current) {
+        clearTimeout(navigateTimerRef.current);
+      }
+    };
+  }, []);
 
   // Fetch categories from API (fallback to hardcoded list)
   useEffect(() => {
@@ -164,7 +176,7 @@ const BlogEditor: React.FC = () => {
         showToast(t('blogEditor.postSaved', 'Post saved'), 'success');
       }
 
-      setTimeout(() => localizedNavigate('/insights'), 500);
+      navigateTimerRef.current = setTimeout(() => localizedNavigate('/insights'), 500);
     } catch (error) {
       logger.error('Failed to save post:', error);
       showToast(t('blogEditor.saveError', 'Failed to save'), 'error');
@@ -315,7 +327,7 @@ const BlogEditor: React.FC = () => {
                 name="category"
                 value={meta.category}
                 onChange={handleMetaChange}
-                className="px-3 py-1.5 rounded-lg text-sm border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 dark:text-gray-200 focus:outline-hidden focus:ring-2 focus:ring-blue-500"
+                className={`px-3 py-1.5 ${FIELD_BASE_CLASS}`}
               >
                 {apiCategories
                   ? apiCategories.map((cat) => (
@@ -335,7 +347,7 @@ const BlogEditor: React.FC = () => {
                 value={meta.tags}
                 onChange={handleMetaChange}
                 placeholder={t('blogEditor.tagsPlaceholder', 'Tags (comma-separated)')}
-                className="flex-1 min-w-[200px] px-3 py-1.5 rounded-lg text-sm border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 dark:text-gray-200 focus:outline-hidden focus:ring-2 focus:ring-blue-500"
+                className={`flex-1 min-w-[200px] px-3 py-1.5 ${FIELD_BASE_CLASS}`}
               />
             </div>
 
@@ -349,7 +361,7 @@ const BlogEditor: React.FC = () => {
                 'Brief description (auto-generated if empty)'
               )}
               rows={2}
-              className="w-full px-3 py-2 rounded-lg text-sm border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 dark:text-gray-200 focus:outline-hidden focus:ring-2 focus:ring-blue-500 resize-none"
+              className={`w-full px-3 py-2 resize-none ${FIELD_BASE_CLASS}`}
             />
 
             {/* Image URL */}
@@ -359,7 +371,7 @@ const BlogEditor: React.FC = () => {
               value={meta.image_url}
               onChange={handleMetaChange}
               placeholder={t('blogEditor.imageUrlPlaceholder', 'Cover image URL (optional)')}
-              className="w-full px-3 py-1.5 rounded-lg text-sm border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 dark:text-gray-200 focus:outline-hidden focus:ring-2 focus:ring-blue-500"
+              className={`w-full px-3 py-1.5 ${FIELD_BASE_CLASS}`}
             />
 
             {/* TipTap Editor */}

@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { vi, describe, test, expect, beforeEach } from 'vitest';
 import { BrowserRouter } from 'react-router';
@@ -1181,7 +1181,9 @@ describe('BlogDetail Component', () => {
     fireEvent.click(screen.getByText('common.confirm'));
 
     // Flush the async deleteBlogPost promise
-    await vi.advanceTimersByTimeAsync(0);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(0);
+    });
 
     expect(mockDeleteBlogPost).toHaveBeenCalledWith('test-post');
 
@@ -1189,7 +1191,9 @@ describe('BlogDetail Component', () => {
     expect(mockLocalizedNavigate).not.toHaveBeenCalled();
 
     // Advance timers past the 500ms setTimeout
-    await vi.advanceTimersByTimeAsync(500);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(500);
+    });
 
     expect(mockLocalizedNavigate).toHaveBeenCalledWith('/insights');
 
