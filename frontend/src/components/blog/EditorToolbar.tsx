@@ -27,6 +27,41 @@ interface EditorToolbarProps {
   onImageUpload: (file: File) => Promise<string | null>;
 }
 
+interface ToolbarButtonProps {
+  onClick: () => void;
+  active?: boolean;
+  disabled?: boolean;
+  label: string;
+  children: React.ReactNode;
+}
+
+const ToolbarButton: React.FC<ToolbarButtonProps> = ({
+  onClick,
+  active = false,
+  disabled = false,
+  label,
+  children,
+}) => (
+  <button
+    type="button"
+    onClick={onClick}
+    disabled={disabled}
+    className={`p-1.5 rounded transition-colors ${
+      active
+        ? 'bg-gray-200 dark:bg-gray-700 text-gray-900 dark:text-white'
+        : 'text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-gray-700 dark:hover:text-gray-200'
+    }${disabled ? ' disabled:opacity-30' : ''}`}
+    title={label}
+    aria-label={label}
+  >
+    {children}
+  </button>
+);
+
+const ToolbarDivider: React.FC = () => (
+  <div className="w-px h-6 bg-gray-200 dark:bg-gray-700 mx-1" />
+);
+
 const EditorToolbar: React.FC<EditorToolbarProps> = ({ editor, onImageUpload }) => {
   const { t } = useTranslation();
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -80,169 +115,129 @@ const EditorToolbar: React.FC<EditorToolbarProps> = ({ editor, onImageUpload }) 
     [handleUrlSubmit, editor]
   );
 
-  const btnClass = (active: boolean) =>
-    `p-1.5 rounded transition-colors ${
-      active
-        ? 'bg-gray-200 dark:bg-gray-700 text-gray-900 dark:text-white'
-        : 'text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-gray-700 dark:hover:text-gray-200'
-    }`;
-
-  const divider = <div className="w-px h-6 bg-gray-200 dark:bg-gray-700 mx-1" />;
-
   return (
     <div className="flex flex-wrap items-center gap-0.5 px-3 py-2 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/50">
       {/* Text formatting */}
-      <button
-        type="button"
+      <ToolbarButton
         onClick={() => editor.chain().focus().toggleBold().run()}
-        className={btnClass(editor.isActive('bold'))}
-        title={t('blogEditor.toolbar.bold')}
-        aria-label={t('blogEditor.toolbar.bold')}
+        active={editor.isActive('bold')}
+        label={t('blogEditor.toolbar.bold')}
       >
         <Bold className="w-4 h-4" />
-      </button>
-      <button
-        type="button"
+      </ToolbarButton>
+      <ToolbarButton
         onClick={() => editor.chain().focus().toggleItalic().run()}
-        className={btnClass(editor.isActive('italic'))}
-        title={t('blogEditor.toolbar.italic')}
-        aria-label={t('blogEditor.toolbar.italic')}
+        active={editor.isActive('italic')}
+        label={t('blogEditor.toolbar.italic')}
       >
         <Italic className="w-4 h-4" />
-      </button>
-      <button
-        type="button"
+      </ToolbarButton>
+      <ToolbarButton
         onClick={() => editor.chain().focus().toggleUnderline().run()}
-        className={btnClass(editor.isActive('underline'))}
-        title={t('blogEditor.toolbar.underline')}
-        aria-label={t('blogEditor.toolbar.underline')}
+        active={editor.isActive('underline')}
+        label={t('blogEditor.toolbar.underline')}
       >
         <Underline className="w-4 h-4" />
-      </button>
-      <button
-        type="button"
+      </ToolbarButton>
+      <ToolbarButton
         onClick={() => editor.chain().focus().toggleStrike().run()}
-        className={btnClass(editor.isActive('strike'))}
-        title={t('blogEditor.toolbar.strikethrough')}
-        aria-label={t('blogEditor.toolbar.strikethrough')}
+        active={editor.isActive('strike')}
+        label={t('blogEditor.toolbar.strikethrough')}
       >
         <Strikethrough className="w-4 h-4" />
-      </button>
-      <button
-        type="button"
+      </ToolbarButton>
+      <ToolbarButton
         onClick={() => editor.chain().focus().toggleCode().run()}
-        className={btnClass(editor.isActive('code'))}
-        title={t('blogEditor.toolbar.inlineCode')}
-        aria-label={t('blogEditor.toolbar.inlineCode')}
+        active={editor.isActive('code')}
+        label={t('blogEditor.toolbar.inlineCode')}
       >
         <Code className="w-4 h-4" />
-      </button>
+      </ToolbarButton>
 
-      {divider}
+      <ToolbarDivider />
 
       {/* Headings */}
-      <button
-        type="button"
+      <ToolbarButton
         onClick={() => editor.chain().focus().toggleHeading({ level: 1 }).run()}
-        className={btnClass(editor.isActive('heading', { level: 1 }))}
-        title={t('blogEditor.toolbar.heading1')}
-        aria-label={t('blogEditor.toolbar.heading1')}
+        active={editor.isActive('heading', { level: 1 })}
+        label={t('blogEditor.toolbar.heading1')}
       >
         <Heading1 className="w-4 h-4" />
-      </button>
-      <button
-        type="button"
+      </ToolbarButton>
+      <ToolbarButton
         onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}
-        className={btnClass(editor.isActive('heading', { level: 2 }))}
-        title={t('blogEditor.toolbar.heading2')}
-        aria-label={t('blogEditor.toolbar.heading2')}
+        active={editor.isActive('heading', { level: 2 })}
+        label={t('blogEditor.toolbar.heading2')}
       >
         <Heading2 className="w-4 h-4" />
-      </button>
-      <button
-        type="button"
+      </ToolbarButton>
+      <ToolbarButton
         onClick={() => editor.chain().focus().toggleHeading({ level: 3 }).run()}
-        className={btnClass(editor.isActive('heading', { level: 3 }))}
-        title={t('blogEditor.toolbar.heading3')}
-        aria-label={t('blogEditor.toolbar.heading3')}
+        active={editor.isActive('heading', { level: 3 })}
+        label={t('blogEditor.toolbar.heading3')}
       >
         <Heading3 className="w-4 h-4" />
-      </button>
+      </ToolbarButton>
 
-      {divider}
+      <ToolbarDivider />
 
       {/* Lists */}
-      <button
-        type="button"
+      <ToolbarButton
         onClick={() => editor.chain().focus().toggleBulletList().run()}
-        className={btnClass(editor.isActive('bulletList'))}
-        title={t('blogEditor.toolbar.bulletList')}
-        aria-label={t('blogEditor.toolbar.bulletList')}
+        active={editor.isActive('bulletList')}
+        label={t('blogEditor.toolbar.bulletList')}
       >
         <List className="w-4 h-4" />
-      </button>
-      <button
-        type="button"
+      </ToolbarButton>
+      <ToolbarButton
         onClick={() => editor.chain().focus().toggleOrderedList().run()}
-        className={btnClass(editor.isActive('orderedList'))}
-        title={t('blogEditor.toolbar.orderedList')}
-        aria-label={t('blogEditor.toolbar.orderedList')}
+        active={editor.isActive('orderedList')}
+        label={t('blogEditor.toolbar.orderedList')}
       >
         <ListOrdered className="w-4 h-4" />
-      </button>
-      <button
-        type="button"
+      </ToolbarButton>
+      <ToolbarButton
         onClick={() => editor.chain().focus().toggleTaskList().run()}
-        className={btnClass(editor.isActive('taskList'))}
-        title={t('blogEditor.toolbar.taskList')}
-        aria-label={t('blogEditor.toolbar.taskList')}
+        active={editor.isActive('taskList')}
+        label={t('blogEditor.toolbar.taskList')}
       >
         <ListChecks className="w-4 h-4" />
-      </button>
+      </ToolbarButton>
 
-      {divider}
+      <ToolbarDivider />
 
       {/* Block elements */}
-      <button
-        type="button"
+      <ToolbarButton
         onClick={() => editor.chain().focus().toggleBlockquote().run()}
-        className={btnClass(editor.isActive('blockquote'))}
-        title={t('blogEditor.toolbar.blockquote')}
-        aria-label={t('blogEditor.toolbar.blockquote')}
+        active={editor.isActive('blockquote')}
+        label={t('blogEditor.toolbar.blockquote')}
       >
         <Quote className="w-4 h-4" />
-      </button>
-      <button
-        type="button"
+      </ToolbarButton>
+      <ToolbarButton
         onClick={() => editor.chain().focus().toggleCodeBlock().run()}
-        className={btnClass(editor.isActive('codeBlock'))}
-        title={t('blogEditor.toolbar.codeBlock')}
-        aria-label={t('blogEditor.toolbar.codeBlock')}
+        active={editor.isActive('codeBlock')}
+        label={t('blogEditor.toolbar.codeBlock')}
       >
         <CodeSquare className="w-4 h-4" />
-      </button>
-      <button
-        type="button"
+      </ToolbarButton>
+      <ToolbarButton
         onClick={() => editor.chain().focus().setHorizontalRule().run()}
-        className={btnClass(false)}
-        title={t('blogEditor.toolbar.horizontalRule')}
-        aria-label={t('blogEditor.toolbar.horizontalRule')}
+        label={t('blogEditor.toolbar.horizontalRule')}
       >
         <Minus className="w-4 h-4" />
-      </button>
+      </ToolbarButton>
 
-      {divider}
+      <ToolbarDivider />
 
       {/* Link & Image */}
-      <button
-        type="button"
+      <ToolbarButton
         onClick={handleLinkToggle}
-        className={btnClass(editor.isActive('link'))}
-        title={t('blogEditor.toolbar.link')}
-        aria-label={t('blogEditor.toolbar.link')}
+        active={editor.isActive('link')}
+        label={t('blogEditor.toolbar.link')}
       >
         <LinkIcon className="w-4 h-4" />
-      </button>
+      </ToolbarButton>
       {showUrlInput && (
         <div className="flex items-center gap-1 ml-1">
           <input
@@ -258,15 +253,12 @@ const EditorToolbar: React.FC<EditorToolbarProps> = ({ editor, onImageUpload }) 
           />
         </div>
       )}
-      <button
-        type="button"
+      <ToolbarButton
         onClick={() => fileInputRef.current?.click()}
-        className={btnClass(false)}
-        title={t('blogEditor.toolbar.image')}
-        aria-label={t('blogEditor.toolbar.image')}
+        label={t('blogEditor.toolbar.image')}
       >
         <ImagePlus className="w-4 h-4" />
-      </button>
+      </ToolbarButton>
       <input
         ref={fileInputRef}
         type="file"
@@ -275,29 +267,23 @@ const EditorToolbar: React.FC<EditorToolbarProps> = ({ editor, onImageUpload }) 
         className="hidden"
       />
 
-      {divider}
+      <ToolbarDivider />
 
       {/* Undo/Redo */}
-      <button
-        type="button"
+      <ToolbarButton
         onClick={() => editor.chain().focus().undo().run()}
         disabled={!editor.can().undo()}
-        className={`${btnClass(false)} disabled:opacity-30`}
-        title={t('blogEditor.toolbar.undo')}
-        aria-label={t('blogEditor.toolbar.undo')}
+        label={t('blogEditor.toolbar.undo')}
       >
         <Undo className="w-4 h-4" />
-      </button>
-      <button
-        type="button"
+      </ToolbarButton>
+      <ToolbarButton
         onClick={() => editor.chain().focus().redo().run()}
         disabled={!editor.can().redo()}
-        className={`${btnClass(false)} disabled:opacity-30`}
-        title={t('blogEditor.toolbar.redo')}
-        aria-label={t('blogEditor.toolbar.redo')}
+        label={t('blogEditor.toolbar.redo')}
       >
         <Redo className="w-4 h-4" />
-      </button>
+      </ToolbarButton>
     </div>
   );
 };

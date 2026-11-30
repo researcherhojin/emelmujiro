@@ -1,6 +1,6 @@
-import React, { useCallback } from 'react';
+import React, { useCallback, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useEditor, EditorContent } from '@tiptap/react';
+import { useEditor, EditorContent, type Editor } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import Placeholder from '@tiptap/extension-placeholder';
 import Image from '@tiptap/extension-image';
@@ -30,6 +30,7 @@ interface TipTapEditorProps {
 const TipTapEditor: React.FC<TipTapEditorProps> = ({ content = '', onChange, placeholder }) => {
   const { t } = useTranslation();
   const resolvedPlaceholder = placeholder || t('blog.editorPlaceholder');
+  const editorRef = useRef<Editor | null>(null);
   const handleImageUpload = useCallback(async (file: File): Promise<string | null> => {
     try {
       const response = await api.uploadBlogImage(file);
@@ -39,6 +40,17 @@ const TipTapEditor: React.FC<TipTapEditorProps> = ({ content = '', onChange, pla
       return null;
     }
   }, []);
+
+  const uploadAndInsertImage = useCallback(
+    (file: File) => {
+      handleImageUpload(file).then((url) => {
+        if (url && editorRef.current) {
+          editorRef.current.chain().focus().setImage({ src: url }).run();
+        }
+      });
+    },
+    [handleImageUpload]
+  );
 
   const editor = useEditor({
     extensions: [
@@ -74,11 +86,7 @@ const TipTapEditor: React.FC<TipTapEditorProps> = ({ content = '', onChange, pla
         const file = files[0];
         if (!file.type.startsWith('image/')) return false;
         event.preventDefault();
-        handleImageUpload(file).then((url) => {
-          if (url && editor) {
-            editor.chain().focus().setImage({ src: url }).run();
-          }
-        });
+        uploadAndInsertImage(file);
         return true;
       },
       handlePaste: (_view: EditorView, event: ClipboardEvent) => {
@@ -89,11 +97,7 @@ const TipTapEditor: React.FC<TipTapEditorProps> = ({ content = '', onChange, pla
             event.preventDefault();
             const file = item.getAsFile();
             if (file) {
-              handleImageUpload(file).then((url) => {
-                if (url && editor) {
-                  editor.chain().focus().setImage({ src: url }).run();
-                }
-              });
+              uploadAndInsertImage(file);
             }
             return true;
           }
@@ -105,6 +109,8 @@ const TipTapEditor: React.FC<TipTapEditorProps> = ({ content = '', onChange, pla
       onChange(e.getHTML(), e.getText());
     },
   });
+
+  editorRef.current = editor;
 
   if (!editor) return null;
 
