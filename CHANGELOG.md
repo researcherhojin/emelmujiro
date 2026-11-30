@@ -8,6 +8,8 @@ Retiring the release number is not a statement about API compatibility. `backend
 
 ## Merged since [1.0.0]
 
+- deps(frontend): align all 12 `@tiptap/*` packages and the root `overrides["@tiptap/core"]` to `^3.35.0` (resolving `3.35.1` with 0 nested copies, replacing #840) and bump `@typescript-eslint/parser` to `^8.74.0` to match `@typescript-eslint/eslint-plugin` (replacing #849) after merging #848 (`ipython` 9.19.1), #853 (`lucide-react` 1.81.0), #842 (`vite` 8.4.0), #846 (`react-helmet-async` 3.2.0), and #851 (`@typescript-eslint/eslint-plugin` 8.74.0).
+- refactor(blog): deduplicate image upload insertion in `TipTapEditor` via an `editorRef`-backed helper, extract `ToolbarButton` and `ToolbarDivider` in `EditorToolbar`, and fix double range deletion on image slash commands, case-insensitive description filtering, and empty-list keyboard wrap-around in `SlashCommandMenu` with full unit tests.
 - docs(repo): document Node.js 24 as the development and CI baseline and the minimum declared by the workspace.
 - fix(ci): limit the Pipeline Watchdog exemption to README-only sync commits from the Actions bot and verify watchdog selection and the Git commit hook in disposable repositories. Document how to reproduce README counts and builds from locked dependencies.
 - fix(ci): reject the GitHub Actions `skip-checks` trailer in the commit-message checker. Cover both documented spellings and the README sync exception in PR CI.
