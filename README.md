@@ -166,7 +166,7 @@ The dependency audit includes development dependencies. Run `npm run security:se
 
 ## Documentation
 
-- [Contributing](CONTRIBUTING.md), [repository guidelines](AGENTS.md), and [operational rules](CLAUDE.md)
+- [Contributing](CONTRIBUTING.md), [shared agent guidelines](AGENTS.md), and [Claude Code operational rules](CLAUDE.md) (imports `AGENTS.md`)
 - [Frontend](.claude/rules/frontend.md), [build and routing](.claude/rules/frontend-build.md), and [backend](.claude/rules/backend.md)
 - [CI and deployment](.claude/rules/ci.md), [security operation history](docs/intents/infra/security-operations.md#alarm-history), and [Umami image recipe](docker/umami/README.md)
 - [Module intents and their statuses](docs/intents/README.md#modules)

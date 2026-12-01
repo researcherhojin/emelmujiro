@@ -6,7 +6,7 @@ Full-stack monorepo (**React 19 + Vite** frontend, **Django 6 + DRF** backend), 
 
 **Report boundaries:** distinguish the checked-out commit from the deployed SHA. A successful build or HTTP 200 alone does not establish a successful deployment. Do not claim a test, scan, backup restore, production action, or external service check that you did not run and observe. Use official tool documentation for configuration decisions and link the applicable references.
 
-**Keep instructions scoped:** this file is the short repository entry point. Detailed rules belong in `CLAUDE.md` or a path-scoped rule under `.claude/rules/`. Avoid duplicating detailed procedures here.
+**Keep instructions scoped:** this file is the short repository entry point (kept well below Codex's 32 KiB combined instruction cap and imported by `CLAUDE.md`). Detailed rules belong in `CLAUDE.md` or a path-scoped rule under `.claude/rules/`. Avoid duplicating detailed procedures here. [Codex AGENTS.md guide](https://developers.openai.com/codex/guides/agents-md) · [Claude Code memory](https://code.claude.com/docs/en/memory)
 
 ## Read first by task
 

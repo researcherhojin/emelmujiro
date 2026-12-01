@@ -4,9 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 @AGENTS.md
 
-Claude Code loads the shared repository guidance above through this import.
-Keep Claude-specific project workflows in this file and path-scoped details in
-`.claude/rules/`.
+Claude Code loads the shared repository guidance above through this import ([Claude Code memory](https://code.claude.com/docs/en/memory)). Keep Claude-specific project workflows in this file (under the 200-line target) and path-scoped details with `paths` frontmatter in `.claude/rules/`.
 
 This repo's owner runs a quant trading platform alongside this codebase, so the operating principle is **엄밀하게** — counts and claims **about the codebase** are exact and verifiable; no `+` / `≥` / round-figure handwaves in this doc, in README, or in commit messages. Marketing copy rendered in the UI itself (e.g. `5,000+` hours in the hero stats) is exempt — that's user-facing, not doc-facing.
 

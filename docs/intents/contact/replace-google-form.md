@@ -2,7 +2,7 @@
 status: draft
 module: contact
 created: 2026-10-17
-updated: 2026-11-22
+updated: 2026-12-02
 ---
 
 # `/contact` submits to the site's own backend instead of an embedded Google Form
@@ -17,6 +17,7 @@ updated: 2026-11-22
 - **Constraints**: the backend form requires working SMTP and reCAPTCHA production settings before switching traffic. A missing `RECAPTCHA_PRIVATE_KEY` fails the first verified submission. Confirm production configuration during implementation. [Backend production keys](../../../.claude/rules/backend.md#security)
 - **Re-measured 2026-11-16** (Lighthouse 13, PR CI): best-practices **0.77** on all 3 runs in PR #797 (job 133021489260) and again in PR #799 (job 133034358468), with `third-party-cookies` warning in both.
 - **Options**: (a) the backend form above, after the secrets exist; (b) a click-to-load facade, so the iframe and its cookies appear only after the visitor opens the form, which needs no secrets but adds a click; (c) keep the iframe and accept the score.
+- **Audit finding (2026-12-01)**: the live Google Form marks the second email field (`회신 희망 이메일 (선택)`) as `required` even though its helper text says visitors may leave it blank, and `/en/contact` embeds the same Korean form. Until the form is replaced, align the form copy and settings in one owner pass: toggle off **Required** on the optional reply-email question, confirm **Settings → Responses → Collect email addresses** (`Verified` vs `Responder input` vs `Do not collect`) matches `/privacy` and `/en/privacy`, and keep the owner-side checklist in `.private/audit-20261201/contact-handoff.md`. [Google Forms — Collect email addresses](https://support.google.com/docs/answer/139706) · [Google Forms — Edit questions](https://support.google.com/docs/answer/6281888)
 - **Open questions**: which option. On 2026-11-16 the owner deferred the choice ("나중에 디버깅"); (a) also stays blocked on the owner provisioning those secrets, estimated 2–3 h after that.
 
 ## Spec
