@@ -37,7 +37,21 @@ See the [README commands](README.md#useful-commands) and [single-test invocation
 - **Security configuration changes**: use the [manual audit commands](docs/intents/infra/security-monitoring.md#manual-operation) and record the scanner results. A Docker image audit requires a host running the images to be checked.
 - **Cookie authentication**: browser writes bootstrap a token from `GET /api/auth/csrf/` and send `X-CSRFToken`. Login and refresh also require CSRF; password changes revoke earlier tokens. Regression tests live in `backend/api/test_security.py` and `frontend/src/services/__tests__/api.csrf.test.ts`.
 - **Image uploads**: `backend/api/validators.py` decodes uploaded JPEG, PNG and GIF files and caps frame dimensions, total pixels and animation frames. Add real encoded fixtures for changes; upload API regression tests are in `backend/api/test_upload_security.py`.
-- **Container images**: PostgreSQL, Umami and nginx security recipes live under `docker/`. After changing one, run `sh docker/postgres/verify.sh`, build Umami and run `sh docker/umami/verify.sh`, or build `docker/nginx` and run `sh docker/nginx/verify.sh <image> frontend/nginx.conf`; each uses disposable containers (and Umami a disposable network) and removes them. PR CI's `Docker Images` job runs the same build and check for any PR that changes a file other than Markdown in one of those directories; the nginx check also covers the template, configuration and deployment scripts listed in `Detect image changes`. To exercise a same-commit retry locally, build the candidate with `docker build -t emelmujiro/nginx:ci-check docker/nginx`, then run `NGINX_TEST_IMAGE=emelmujiro/nginx:ci-check bash scripts/tests/test-nginx-compose-retry.sh` from the repository root. The fixture creates its own Compose project and reads a synthetic article over its internal network. Run `NGINX_TEST_IMAGE=emelmujiro/nginx:ci-check bash scripts/tests/test-docker-health.sh` to exercise stderr counting, file logs and an unreadable log driver using disposable loopback ports.
+- **Container images.** Build the changed recipe from the repository root, then pass the same image tag to its verifier. The `Docker Images` job uses these commands in [PR checks](.github/workflows/pr-checks.yml).
+
+  | Recipe     | Build                                                            | Verify                                                                    |
+  | ---------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------- |
+  | PostgreSQL | `docker build -t emelmujiro/postgres:ci-check ./docker/postgres` | `sh docker/postgres/verify.sh emelmujiro/postgres:ci-check`               |
+  | Umami      | `docker build -t emelmujiro/umami:ci-check ./docker/umami`       | `UMAMI_TEST_IMAGE=emelmujiro/umami:ci-check sh docker/umami/verify.sh`    |
+  | nginx      | `docker build -t emelmujiro/nginx:ci-check ./docker/nginx`       | `sh docker/nginx/verify.sh emelmujiro/nginx:ci-check frontend/nginx.conf` |
+
+  With that nginx image, run both Compose checks in disposable projects. The first exercises a same-commit retry using a synthetic article. The second checks stderr counting, mounted log files and an unreadable log driver on loopback ports.
+
+  ```bash
+  NGINX_TEST_IMAGE=emelmujiro/nginx:ci-check bash scripts/tests/test-nginx-compose-retry.sh
+  NGINX_TEST_IMAGE=emelmujiro/nginx:ci-check bash scripts/tests/test-docker-health.sh
+  ```
+
 - **Browser artifacts**: `.playwright-cli/` and `output/playwright/` are local generated output, excluded from Git and spelling checks.
 
 ### Reproducing a Firefox startup failure
