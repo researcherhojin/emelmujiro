@@ -1,3 +1,5 @@
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { test, expect } from '@playwright/test';
 
 // Must stay in sync with `staticRoutes` in scripts/generate-sitemap.ts — the
@@ -76,6 +78,11 @@ test.describe('SEO', () => {
 // canonical to equal the original HTML's. These use `request`, not `page`, so
 // they read the bytes a crawler gets before any script runs.
 test.describe('SPA-fallback document', () => {
+  test('built app shell preserves nginx article metadata include', async ({}, testInfo) => {
+    const shell = await readFile(join(testInfo.project.testDir, '../build/app.html'), 'utf8');
+    expect(shell).toContain('<!--# include virtual="/_article_head" -->');
+  });
+
   for (const route of ['/insights/some-post-slug', '/en/insights/some-post-slug', '/login']) {
     test(`${route} raw HTML carries no prerendered SEO tags`, async ({ request }) => {
       const response = await request.get(route);

@@ -40,6 +40,10 @@ See the [README commands](README.md#useful-commands) and [single-test invocation
 - **Container images**: PostgreSQL, Umami and nginx security recipes live under `docker/`. After changing one, run `sh docker/postgres/verify.sh`, build Umami and run `sh docker/umami/verify.sh`, or build `docker/nginx` and run `sh docker/nginx/verify.sh <image> frontend/nginx.conf`; each uses disposable containers (and Umami a disposable network) and removes them. PR CI's `Docker Images` job runs the same build and check for any PR that changes a file other than Markdown in one of those directories; the nginx check also runs on a `docker-compose.yml` or `frontend/nginx.conf` change.
 - **Browser artifacts**: `.playwright-cli/` and `output/playwright/` are local generated output, excluded from Git and spelling checks.
 
+### Reproducing a Firefox startup failure
+
+In `frontend/`, run `npx playwright install chromium firefox` and `npx playwright test --project=firefox --retries=0`. Chromium builds the prerendered routes. If Firefox exits before the first navigation, record the OS, Playwright version and browser stderr. The **Firefox compatibility** workflow runs the same locked browser on Ubuntu with a disposable Django database and retains the report on failure. Record its run URL and outcome before closing a compatibility issue. [Playwright browsers](https://playwright.dev/docs/browsers)
+
 ### Mobile browser checks
 
 Install Chromium and WebKit from `frontend/` before running the mobile checks.

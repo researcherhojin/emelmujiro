@@ -1,0 +1,37 @@
+name: Firefox compatibility
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+jobs:
+  firefox:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-node
+        with:
+          save-cache: "false"
+      - run: npx playwright install --with-deps chromium firefox
+        working-directory: frontend
+      - uses: ./.github/actions/setup-uv
+      - name: Start disposable API for sitemap and browser reads
+        working-directory: backend
+        env:
+          DATABASE_URL: ""
+          DEBUG: "True"
+        run: |
+          uv run --no-sync python manage.py migrate --noinput
+          uv run --no-sync python manage.py runserver 127.0.0.1:8000 --noreload > "$RUNNER_TEMP/firefox-api.log" 2>&1 &
+          curl --fail --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:8000/api/health/
+      - run: npx playwright test --project=firefox --retries=0
+        env:
+          API_URL: http://127.0.0.1:8000/api
+        working-directory: frontend
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: firefox-report
+          path: frontend/playwright-report/
+          retention-days: 7

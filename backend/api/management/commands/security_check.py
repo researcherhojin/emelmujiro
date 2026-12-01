@@ -96,6 +96,7 @@ class Command(BaseCommand):
 
         # Reset rate limiting
         cache.delete(rate_limit_key(ip_address))
+        cache.delete(rate_limit_key(ip_address, article_head=True))
 
         # Reset block count
         cache.delete(block_count_key(ip_address))

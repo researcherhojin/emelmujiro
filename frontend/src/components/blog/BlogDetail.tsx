@@ -213,7 +213,7 @@ const BlogDetailPage: React.FC = memo(() => {
               keywords={[...(post.tags ?? []), post.category, t('blogDetail.blogKeywords')]
                 .filter(Boolean)
                 .join(', ')}
-              image={post.image_url}
+              image={post.image_url || undefined}
               type="article"
               // Untranslated: /en/insights/:slug shows the Korean body, so it
               // canonicalizes to the Korean URL with no hreflang. Translated:

@@ -14,8 +14,9 @@ def temp_block_key(ip_address: str) -> str:
     return f"temp_blocked_{ip_address}"
 
 
-def rate_limit_key(ip_address: str) -> str:
-    return f"rate_limit_{ip_address}"
+def rate_limit_key(ip_address: str, *, article_head: bool = False) -> str:
+    prefix = "article_head_limit" if article_head else "rate_limit"
+    return f"{prefix}_{ip_address}"
 
 
 def block_count_key(ip_address: str) -> str:

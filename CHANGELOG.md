@@ -8,6 +8,9 @@ Retiring the release number is not a statement about API compatibility. `backend
 
 ## Merged since [1.0.0]
 
+- fix(site): serve current public article previews, align page schemas and English contact copy, improve loading contrast and use Pretendard dynamic subsets.
+- ci(quality): check backend lock freshness and add an on-demand Firefox run on Ubuntu.
+
 - docs(rules): document the 7-module `backend/api/tests/` layout in `.claude/rules/backend.md` and record the #840 grouped-Tiptap `overrides` / `@tiptap/pm` split lesson in `.claude/skills/gotchas/SKILL.md`.
 - test(frontend): add dedicated unit tests for `Toast`, `MarkdownRenderer`, and `LoginPage`, and clear `BlogDetail`'s post-delete navigation timer on unmount.
 - refactor(backend): split `backend/api/tests.py` (4,865 lines, 68 test classes) into 7 domain modules under `backend/api/tests/` (`test_blog`, `test_contact_newsletter`, `test_auth`, `test_admin`, `test_notifications`, `test_security_middleware`, `test_models_serializers`), re-exporting `BlogPostAPITestCase` in `__init__.py` to keep existing single-test commands working, and update `codecov.yml`, `cspell.json`, and `.github/labeler.yml` paths.

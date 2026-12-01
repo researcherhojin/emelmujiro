@@ -11,7 +11,7 @@ cleanup() {
 }
 trap cleanup EXIT HUP INT TERM
 printf '%s\n' '<!doctype html><title>index</title>' >"$html/index.html"
-printf '%s\n' '<!doctype html><title>app</title>' >"$html/app.html"
+cp "$(dirname "$config")/index.html" "$html/app.html"
 chmod 755 "$html"
 chmod 644 "$html/index.html" "$html/app.html"
 # nginx resolves proxy_pass hosts at start, so both upstreams get loopback entries.
@@ -30,6 +30,23 @@ until docker exec "$name" wget -q -O /dev/null http://127.0.0.1/ 2>/dev/null; do
     fi
     sleep 1
 done
+# Supply just the article fragment from a second loopback-only nginx listener.
+docker exec -i "$name" sh -ec 'cat > /tmp/article-check.conf && nginx -c /tmp/article-check.conf' <<'NGINX'
+pid /tmp/article-check.pid;
+events {}
+http {
+    server {
+        listen 127.0.0.1:8000;
+        location = /api/article-head/ {
+            if ($http_x_article_path != "/en/insights/preview") { return 204; }
+            return 200 '<title>Preview</title><link rel="canonical" href="https://emelmujiro.com/en/insights/preview">';
+        }
+    }
+}
+NGINX
+preview=$(docker exec "$name" wget -qO- 'http://127.0.0.1/en/insights/preview?share=yes')
+printf '%s' "$preview" | grep -Fq '<title>Preview</title>'
+printf '%s' "$preview" | grep -Fq 'rel="canonical" href="https://emelmujiro.com/en/insights/preview"'
 docker exec "$name" nginx -v
 docker exec "$name" sh -c 'apk info -v 2>/dev/null | grep "^zlib-"'
 printf '%s\n' 'PASS: nginx -t, served / through BusyBox wget off-network'

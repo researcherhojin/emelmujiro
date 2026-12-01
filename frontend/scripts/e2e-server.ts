@@ -89,6 +89,24 @@ const send = async (res: ServerResponse, status: number, file: string) => {
   res.end(body);
 };
 
+const sendArticleShell = async (res: ServerResponse, rawPath: string, shell: string) => {
+  let head = '';
+  try {
+    const response = await fetch(new URL('/api/article-head/', API_TARGET), {
+      headers: { 'X-Article-Path': rawPath },
+      signal: AbortSignal.timeout(2000),
+      redirect: 'error',
+    });
+    if (response.ok) head = await response.text();
+    else console.warn('Article metadata upstream returned', response.status);
+  } catch (error) {
+    console.warn('Article metadata unavailable', error instanceof Error ? error.name : 'unknown');
+  }
+  const html = await readFile(shell, 'utf8');
+  res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
+  res.end(html.replace(/<!--# if expr="\$article_path" -->.*?<!--# endif -->/, () => head));
+};
+
 const proxyApi = (req: IncomingMessage, res: ServerResponse) => {
   const target = new URL(req.url ?? '/', API_TARGET);
   const upstream = new URL(API_TARGET);
@@ -140,6 +158,9 @@ createServer(async (req, res) => {
   // nginx `try_files $uri /app.html` for the dynamic-route fallback.
   if (SPA_FALLBACK.test(urlPath)) {
     const hit = (await resolveFile(urlPath)) || (await resolveFile(SHELL));
+    if (hit && /^\/(en\/)?insights\/(?!new$)[^/]+$/.test(urlPath)) {
+      return sendArticleShell(res, rawPath, hit);
+    }
     if (hit) return send(res, 200, hit);
   }
 

@@ -289,8 +289,9 @@ const SEOHelmet: React.FC<SEOHelmetProps> = memo(
           {JSON.stringify({
             '@context': 'https://schema.org',
             '@type': 'Organization',
+            '@id': `${SITE_URL}/#organization`,
             name: siteName,
-            description: resolvedDescription,
+            description: t('seo.site.description'),
             url: SITE_URL,
             logo: `${SITE_URL}/logo512.png`,
             founder: {

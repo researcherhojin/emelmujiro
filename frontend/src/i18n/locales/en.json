@@ -23,8 +23,8 @@
     "openExternal": "Open"
   },
   "hero": {
-    "titleLine1": "AI Training & Consulting",
-    "titleLine2": "Your AI Partner",
+    "titleLine1": "AI Training, Consulting",
+    "titleLine2": "and Development",
     "descriptionLine1": "Generative AI, LLM·RAG, Vibe Coding, CV",
     "descriptionLine2": "From curriculum design to PoC development.",
     "stats": {
@@ -93,7 +93,7 @@
     "title": "Contact Us",
     "subtitle": "Want to discuss your project?",
     "googleForm": {
-      "description": "We'll respond promptly after you submit.",
+      "description": "The form is in Korean. You can also email your inquiry.",
       "loading": "Loading form...",
       "openInNewTab": "Open in new tab",
       "formTitle": "Online Meeting Request"

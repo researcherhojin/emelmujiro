@@ -150,10 +150,10 @@ The dependency audit includes development dependencies. Run `npm run security:se
 - **Authentication.** HttpOnly JWT cookies, CSRF protection, and token revocation after password changes. [Authentication tests](CONTRIBUTING.md#testing)
 - **Testimonials.** Two scrolling rows feature enterprise and 고용노동부 K-디지털 reviews.
 - **Monitoring and error recovery.** Self-hosted Umami analytics and scheduled Docker health checks. React shows a localized retry screen after rendering errors. [Operations runbook](docs/intents/infra/security-monitoring.md#manual-operation)
-- **SEO and performance.** JSON-LD, 10 prerendered routes, and a multilingual sitemap. CI checks bundle size and runs Lighthouse. [Build and SEO rules](.claude/rules/frontend-build.md)
-- **Security.** The app sanitizes blog HTML and validates uploads. Scheduled checks audit dependencies and running images and verify encrypted backups can be restored. [Backend security](.claude/rules/backend.md#security) · [Security operations](docs/intents/infra/security-operations.md)
+- **SEO and performance.** The build prerenders 10 static routes. Published articles supply sharing metadata from the current public record on each HTML request. The multilingual sitemap updates at build time. CI checks bundle size and runs Lighthouse. [Build and SEO rules](.claude/rules/frontend-build.md)
+- **Security.** The app sanitizes blog HTML and validates uploads. Scheduled checks audit dependencies and running images. The backup producer checks SQLite, media and an isolated analytics restore. The offsite pull checks the decrypted inventory, file hashes and SQLite integrity before recording a receipt. [Backend security](.claude/rules/backend.md#security) · [Security operations](docs/intents/infra/security-operations.md)
 - **Privacy policy.** Korean and English pages cover collection, retention, and user rights at `/privacy` and `/en/privacy`.
-- **Tests.** Vitest (1286 tests), Django unittest (455 tests), Node sitemap regression tests (12 tests), and Playwright E2E (5 default profiles). PR CI runs the Chromium project. [Local browser checks](CONTRIBUTING.md#mobile-browser-checks)
+- **Tests.** Vitest (1285 tests), Django unittest (458 tests), Node sitemap regression tests (12 tests), and Playwright E2E (5 default profiles). PR CI runs Chromium. The Firefox compatibility workflow runs on demand on Ubuntu. [Local browser checks](CONTRIBUTING.md#mobile-browser-checks)
 - **CI/CD.** GitHub Actions checks pull requests, deploys verified `main` commits, and monitors deployment drift. [CI and deployment rules](.claude/rules/ci.md)
 
 ## Documentation
