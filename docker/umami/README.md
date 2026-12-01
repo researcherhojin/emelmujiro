@@ -21,8 +21,11 @@ patched to import minimatch 11's named export. Both dependency
 graphs retain upstream's deepmerge-ts 8.0.2 and mysql2 3.23.1 security overrides,
 and both force effect 3.22.1 (GHSA-7589-6fvf-x4pw, #818): `@prisma/config`
 7.10.0 and 7.10.1 pin effect 3.20.0 exactly.
-The builder uses cross-spawn 6.0.10 and 7.1.2, and the runtime uses 7.1.2.
-Keeping the two majors lets older build tools use their existing API.
+The builder lock resolves cross-spawn 6.0.10 and 7.1.2. The runtime lock resolves
+7.1.2. Keeping both majors in the builder preserves the API used by older tools.
+Next.js 16.4.6 also ships its own compiled copy. That copy follows the Next.js
+release independently of the pnpm overrides. The cross-spawn advisory applies
+to Windows batch files, and the image runs on Linux. [Next.js 16.4.6 compiled sources](https://github.com/vercel/next.js/tree/v16.4.6/packages/next/src/compiled/cross-spawn)
 The glob update covers its ignore-pattern advisory. [cross-spawn release](https://github.com/moxystudio/node-cross-spawn/releases/tag/v6.0.10) · [cross-spawn advisory](https://github.com/advisories/GHSA-ghv9-86vm-4v8m) · [glob advisory](https://github.com/advisories/GHSA-qxr8-q827-836c)
 
 The builder lock backports deepmerge PR #274's `__proto__` rejection for
