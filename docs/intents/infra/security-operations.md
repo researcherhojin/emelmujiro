@@ -2,7 +2,7 @@
 status: shipped
 module: infra
 created: 2026-10-23
-updated: 2026-11-22
+updated: 2026-12-02
 ---
 
 # Verify and automate security operations
@@ -150,7 +150,7 @@ Each alarm filed a generic issue. The cause was in the host report (`.private/op
 
 Lessons, each measured in one of these alarms:
 
-- **A Dependabot alert lags its fix by hours, so never dismiss one to clear it.** The six `next` alerts for #660 turned `fixed` on their own at 07:52Z, about 3 h after the deploy (compare `fc9e1704...84c1e765`). A dismissed alert never turns `fixed`.
+- **Check Dependabot on the default branch and verify the deployed image separately.** The six `next` alerts for #660 turned `fixed` at 07:52Z after deployment. For #855, GitHub marked alerts #18–#21 fixed 12 seconds after merge, before the deployment started. Leave alerts open while GitHub processes a patched lockfile. After rollout, scan the running image by ID. [Umami fix #855](https://github.com/researcherhojin/emelmujiro/pull/855) · [Dependabot alerts](https://docs.github.com/en/code-security/concepts/supply-chain-security/dependabot-alerts) · [Running-image checks](../../../docker/umami/README.md#build-and-verify)
 - **The exception is a locally patched version that stays in the graph.** deepmerge has no npm fix. #699 (`e09ca677`, runs 40653616066 and 40654083076, deployed 2026-10-28T08:05:26Z) backported deepmerge PR #274 and checks both exploit shapes in the image build. Alerts #7 and #8 were then dismissed as `tolerable_risk`. Replace the patch once npm ships a fix.
 - **A re-pull fixes nothing until upstream rebuilds.** `nginx:1.31.8-alpine` (`sha256:1ef7ca94…`) and `1.31-alpine` still shipped `brotli-libs 1.2.0-r1`, and no `1.31.9-alpine` existed. The slim variant has no `brotli-libs`, and `nginx.conf` loads no module.
 - **A deploy picks up Alpine patches only when the `apk upgrade` layer misses the build cache.** It was `CACHED` on all five 2026-10-26 deploys. It ran fresh on #690's deploy (KST 2026-10-28 02:49), which already carried curl `8.23.0-r0`. The nightly image refresh closes this gap.

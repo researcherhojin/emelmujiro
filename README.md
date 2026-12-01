@@ -137,6 +137,8 @@ The dependency audit includes development dependencies. Run `npm run security:se
 
 5. **After an analytics database upgrade, verify PostgreSQL separately.** Check the running server version and follow the release's instructions for any affected indexes. [Umami database verification](docker/umami/README.md#database-verification)
 
+6. **After an analytics image change, verify the running image.** The backend can report the new commit while the host is still rebuilding Umami. Wait for deployment to finish and Umami to report healthy, then scan the running images and validate the report. [Umami build and verification](docker/umami/README.md#build-and-verify)
+
 ## Architecture
 
 ![Emelmujiro architecture showing browser traffic, Cloudflare Tunnel, Docker services, data stores, and deployment](.github/assets/architecture.svg)

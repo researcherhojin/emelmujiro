@@ -44,7 +44,7 @@ npm run build:no-prerender # Same but skips prerender step (from frontend/)
 npm run validate           # lint + type-check + test:coverage (from frontend/)
 CI=true npm test -- --run src/components/common/__tests__/Navbar.test.tsx  # Single test
 npm run test:e2e           # Playwright E2E (from frontend/). Builds via build:e2e + serves build/. Also: test:e2e:ui, test:e2e:debug
-npm run serve:build        # nginx-equivalent static server for build/ (from frontend/). Leave running to skip E2E rebuilds
+npm run build:e2e && npm run serve:build  # From frontend/. Leave running to reuse this build for local Playwright runs
 npm run type-check         # tsc --noEmit, tsc -p tsconfig.node.json (build configs) AND tsc -p scripts/tsconfig.json (frontend/scripts, native TS). From frontend/
 npm run analyze:bundle     # source-map build into build-analyze/ + source-map-explorer report (from frontend/; never touches build/)
 npm run check:css          # detect CSS classes shipped in build but never referenced in src/ (from frontend/, requires build first)
@@ -89,7 +89,7 @@ Build, runtime, and infrastructure rules. Violating these breaks deploys, securi
   - **`scripts/repo/check-commit-msg.sh` is the single source of truth** — the `.husky/commit-msg` hook and the `pr-checks.yml` step both call it, so edit the type list there and never re-inline the regex in a caller.
   - `deps-dev` exists because dependabot writes `deps-dev(deps-dev):` and the skip pattern exempts it, so a human finishing one of its PRs by hand needs the same type available.
   - Exempt: merge commits, `fixup!`/`squash!`/`amend!` (autosquash rewrites them away), `Revert "…"`, and dependabot's formats.
-  - English-only is machine-enforced as ASCII on the **subject line only**, so `git commit --no-verify` is the escape for a subject that genuinely needs a non-ASCII proper noun.
+  - Use an English ASCII subject. If the original spelling of a proper noun needs non-ASCII characters, put it in the body. PR CI checks the subject independently of local hooks.
 - **Branch naming**: `feature/name` or `fix/description`.
 - **ESLint flat config** (`eslint.config.ts`, loaded through `jiti`, NOT `.eslintrc`). Zero warnings is a **gate**: `npm run lint` (PR checks, `make lint`, `validate`) and the pre-commit `eslint --fix` both pass `--max-warnings=0`.
 - **English comments only**.

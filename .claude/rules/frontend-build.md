@@ -51,7 +51,7 @@ paths:
 
 - `vite preview` is **not** a substitute — its SPA fallback answers `/contact` with `build/index.html`, so every prerendered route silently serves the homepage snapshot.
 - The build must be `build:e2e`, not `build`: a plain production build inlines `VITE_API_URL=https://api.emelmujiro.com/api/` and calls the live backend (Gotcha #18).
-- `reuseExistingServer` keeps the rebuild off the iteration loop — leave `npm run serve:build` running in another shell.
+- For repeated local runs, start `npm run build:e2e && npm run serve:build` from `frontend/` and leave that server running. Rebuild after changing app code. CI starts its own server with `reuseExistingServer` disabled. [Playwright web server](https://playwright.dev/docs/test-webserver)
 - `webServer.stdout` stays `'pipe'`: Playwright drops it by default and `concurrently` relays the sitemap and tsc steps there, so a failed `build:e2e` would show only `exit 1` (#670, #671).
 - `playwright.config.ts` runs in Node and is checked by `tsconfig.node.json`. Its file-level Node type reference also covers editors that open it outside that project. [TypeScript type references](https://www.typescriptlang.org/docs/handbook/triple-slash-directives.html#-reference-types-)
 
