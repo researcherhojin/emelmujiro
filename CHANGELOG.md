@@ -8,6 +8,8 @@ Retiring the release number is not a statement about API compatibility. `backend
 
 ## Merged since [1.0.0]
 
+- test(e2e): pin the manual Firefox job to Ubuntu 24.04 and check the contact email inside the main content.
+
 - fix(ops): report Docker log read failures, count backend and Umami output from both streams, and preserve errors from the Django file log commands. Scope resource checks to the running project containers and report unavailable measurements. Probe the published loopback ports and require HTTP 405 from the read-only analytics check during diagnostics, deployment and image refresh.
 - fix(deploy): validate the candidate nginx configuration and reconcile the live file mount on same-commit retries. Exercise recovery with a disposable Compose project.
 

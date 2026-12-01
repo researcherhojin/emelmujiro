@@ -22,7 +22,8 @@ test.describe('Contact Page (Google Form)', () => {
   });
 
   test('displays contact info sidebar', async ({ page }) => {
-    // ContactInfo renders email and other contact details
-    await expect(page.getByText(/contact@emelmujiro\.com/)).toBeVisible();
+    const email = page.getByRole('main').getByRole('link', { name: /contact@emelmujiro\.com/ });
+    await expect(email).toBeVisible();
+    await expect(email).toHaveAttribute('href', 'mailto:contact@emelmujiro.com');
   });
 });
