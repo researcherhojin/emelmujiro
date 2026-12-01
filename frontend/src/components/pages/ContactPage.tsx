@@ -4,6 +4,7 @@ import { ExternalLink } from 'lucide-react';
 import SEOHelmet from '../common/SEOHelmet';
 import StructuredData from '../common/StructuredData';
 import ContactInfo from '../contact/ContactInfo';
+import { CONTACT_EMAIL } from '../../utils/constants';
 
 const GOOGLE_FORM_URL =
   'https://docs.google.com/forms/d/e/1FAIpQLSe8rXKQBFzJQbG9G-Gq2uT4dWogpga87eWGpbyhN2-vou0bBA/viewform?embedded=true';
@@ -11,14 +12,14 @@ const GOOGLE_FORM_LINK =
   'https://docs.google.com/forms/d/e/1FAIpQLSe8rXKQBFzJQbG9G-Gq2uT4dWogpga87eWGpbyhN2-vou0bBA/viewform?usp=dialog';
 
 const ContactPage: React.FC = memo(() => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [iframeLoaded, setIframeLoaded] = useState(false);
 
   return (
     <>
       <SEOHelmet title={t('contact.title')} description={t('contact.subtitle')} />
       <StructuredData type="LocalBusiness" />
-      <StructuredData type="Breadcrumb" />
+      <StructuredData type="Breadcrumb" pageName={t('contact.title')} />
 
       <div className="min-h-screen bg-white dark:bg-gray-900">
         {/* Hero */}
@@ -35,6 +36,14 @@ const ContactPage: React.FC = memo(() => {
             </p>
             <p className="mt-2 text-sm sm:text-base text-gray-500 dark:text-gray-400 break-keep">
               {t('contact.googleForm.description')}
+              {i18n.language === 'en' && (
+                <>
+                  {' '}
+                  <a className="underline" href={`mailto:${CONTACT_EMAIL}`}>
+                    {t('contact.info.emailLabel')} · {CONTACT_EMAIL}
+                  </a>
+                </>
+              )}
             </p>
           </div>
         </section>
@@ -64,7 +73,7 @@ const ContactPage: React.FC = memo(() => {
                 <div className="relative">
                   {!iframeLoaded && (
                     <div className="absolute inset-0 flex items-center justify-center bg-gray-100 dark:bg-gray-700 rounded-xl">
-                      <p className="text-gray-500 dark:text-gray-400">
+                      <p role="status" className="text-gray-700 dark:text-gray-200">
                         {t('contact.googleForm.loading')}
                       </p>
                     </div>

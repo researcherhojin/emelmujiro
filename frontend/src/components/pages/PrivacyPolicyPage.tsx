@@ -25,8 +25,7 @@ const PrivacyPolicyPage: React.FC = memo(() => {
   return (
     <>
       <SEOHelmet title={t('privacy.title')} description={t('privacy.subtitle')} />
-      <StructuredData type="LocalBusiness" />
-      <StructuredData type="Breadcrumb" />
+      <StructuredData type="Breadcrumb" pageName={t('privacy.title')} />
 
       <div className="min-h-screen bg-white dark:bg-gray-900">
         {/* Hero */}

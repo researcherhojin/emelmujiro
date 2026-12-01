@@ -65,7 +65,7 @@ const ProfilePage: React.FC = memo(() => {
         keywords={t('profilePage.seoKeywords')}
       />
       <StructuredData type="Person" />
-      <StructuredData type="Breadcrumb" />
+      <StructuredData type="Breadcrumb" pageName={t('profilePage.seoTitle')} />
 
       <div className="min-h-screen bg-white dark:bg-gray-900">
         {/* Hero */}

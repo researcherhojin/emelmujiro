@@ -34,6 +34,7 @@ from .views import (
     NewsletterView,
     NotificationViewSet,
     health_check,
+    article_head,
     send_test_email,
 )
 
@@ -61,6 +62,7 @@ urlpatterns = [
     # Categories
     path("categories/", CategoryListView.as_view(), name="category-list"),
     # Health check
+    path("article-head/", article_head, name="article-head"),
     path("health/", health_check, name="health-check"),
     # Admin endpoints
     path("admin/stats/", admin_stats, name="admin-stats"),

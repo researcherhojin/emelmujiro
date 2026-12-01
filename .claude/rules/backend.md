@@ -44,7 +44,11 @@ Use `DATABASE_URL=""` for the default SQLite suite. For PostgreSQL verification,
 
 **Tests keep the production `FileBasedCache`, in a `mkdtemp` directory** (`config/settings.py`, `Test environment overrides`, removed at exit), so a run never reads or writes the dev server's `backend/.cache`. Do not reintroduce a `DummyCache` default: `CategoryCacheTestCase` and `RateLimitWindowTestCase` need a real cache, and the early-block `DummyCache` that claimed to isolate tests never applied (overridden by the later `CACHES`, removed in #576).
 
+The article sharing fragment at `/api/article-head/` reads published posts without a view-count increment. The locale and slug come from the original article path. Credentials grant no extra access. Django templates escape the metadata, and stale English translations fall back to the Korean canonical. [Django template autoescaping](https://docs.djangoproject.com/en/6.1/ref/templates/language/#automatic-html-escaping)
+
 ## Tooling
+
+CI uses `uv sync --locked --extra dev` to reject stale manifest and lock pairs. To check an existing local environment without modifying it, run `uv sync --check --locked --extra dev` from `backend/`. [Astral lock and sync semantics](https://docs.astral.sh/uv/concepts/projects/sync/)
 
 **Inside the backend container, run Django through `/app/.venv/bin/python`**: the runtime image ships no uv since #705 (its bundled TLS crate kept the image scan red), and the venv is first on `PATH`. Callers use the absolute path anyway: the refresh rollback rehearsal and the host cron lines may hit an older image, where bare `python` is the system interpreter and fails with `No module named 'django'`. Use `docker exec -i emelmujiro-backend /app/.venv/bin/python manage.py shell < script.py` for one-off data scripts.
 

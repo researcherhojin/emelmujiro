@@ -56,12 +56,9 @@ const HomePage: React.FC = memo(() => {
     <>
       <Suspense fallback={null}>
         <SEOHelmet title={t('seo.site.title')} description={t('seo.site.description')} />
-        <StructuredData type="Organization" />
         <StructuredData type="Website" />
         <StructuredData type="LocalBusiness" />
         <StructuredData type="Service" />
-        <StructuredData type="SearchAction" />
-        <StructuredData type="Breadcrumb" />
       </Suspense>
       <div className="min-h-screen">
         <Suspense fallback={<PageLoading />}>

@@ -5,6 +5,7 @@ import re
 import uuid as uuid_mod
 from datetime import timedelta
 from typing import ClassVar
+from urllib.parse import quote, unquote
 
 import requests
 from django.conf import settings
@@ -14,8 +15,10 @@ from django.core.exceptions import ValidationError as DjangoValidationError
 from django.core.mail import BadHeaderError, send_mail
 from django.core.validators import validate_email
 from django.db.models import Count, F, Q
-from django.http import Http404, HttpRequest
-from django.shortcuts import get_object_or_404
+from django.http import Http404, HttpRequest, HttpResponse
+from django.shortcuts import get_object_or_404, render
+from django.views.decorators.cache import never_cache
+from django.views.decorators.http import require_safe
 from django.utils import timezone
 from rest_framework import mixins, status, viewsets
 from rest_framework.decorators import action, api_view, throttle_classes
@@ -732,3 +735,33 @@ class NotificationViewSet(
             serializer.save()
             return Response(serializer.data)
         return Response(serializer.errors, status=400)
+
+
+@require_safe
+@never_cache
+def article_head(request):
+    """Read public sharing metadata without recording an article view."""
+    path = unquote(request.headers.get("X-Article-Path", "").partition("?")[0])
+    match = re.fullmatch(r"/(en/)?insights/([\w-]{1,200})", path)
+    if not match or match[2] == "new":
+        return HttpResponse()
+    post = BlogPost.objects.filter(slug=match[2], is_published=True).first()
+    if post is None:
+        return HttpResponse()
+    english_route = bool(match[1])
+    translated = english_route and post.is_translated
+    title = post.title_en if translated else post.title
+    description = post.description_en if translated else post.description
+    origin = "https://emelmujiro.com"
+    prefix = "/en" if translated else ""
+    suffix = "Insights | Emelmujiro" if english_route else "인사이트 | 에멜무지로"
+    return render(
+        request,
+        "api/article_head.html",
+        {
+            "title": f"{title} | {suffix}",
+            "description": description or title,
+            "canonical": f"{origin}{prefix}/insights/{quote(post.slug)}",
+            "image": post.image_url or f"{origin}/og-image.png",
+        },
+    )

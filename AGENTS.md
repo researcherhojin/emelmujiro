@@ -10,7 +10,7 @@ Full-stack monorepo (**React 19 + Vite** frontend, **Django 6 + DRF** backend), 
 - Browser checks → Mobile browser checks in [CONTRIBUTING.md](CONTRIBUTING.md)
 - Backend / API / migrations → `.claude/rules/backend.md`
 - Build, deploy, CI, or a red check → `.claude/rules/ci.md` + `.claude/rules/frontend-build.md` + `.claude/rules/backend.md` (migrations) + `CLAUDE.md` → `Constraints`.
-- Running containers and log checks → [README deployment checks](README.md) and [CI operational logs](.claude/rules/ci.md). Match the deployed SHA on both public health routes. Record host-specific results in `.private/`.
+- Running containers and log checks → [README deployment checks](README.md) and [CI operational logs](.claude/rules/ci.md). Match the deployed SHA on both public health routes. For article preview changes, check the raw HTML of a published post against its live canonical and title. Record host-specific results in `.private/`.
 - A `Security operations require attention` issue → `.claude/rules/ci.md` → Scheduled security operations and Nightly image refresh, then `docs/intents/infra/security-operations.md` (one section per past alarm). For `dependencies` or `images`, check for a draft `triage/*` PR from the 02:40 triage (`docs/intents/infra/security-alarm-triage.md`).
 - Dependency bumps → `CLAUDE.md` → `Gotchas` (numbered; the numbers are cited from commits and never change). Each rule's fix steps and evidence are in `.claude/skills/gotchas/SKILL.md` under the same number.
 - Weekly dependency follow-up → `CLAUDE.md` → `Dependency compatibility`. Review the locked versions and verify the code paths affected by upstream changes.

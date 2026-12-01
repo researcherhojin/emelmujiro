@@ -4,18 +4,11 @@ import { useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router';
 import { CONTACT_EMAIL, SITE_URL } from '../../utils/constants';
 
-type SchemaType =
-  | 'Organization'
-  | 'Website'
-  | 'Breadcrumb'
-  | 'Person'
-  | 'LocalBusiness'
-  | 'Service'
-  | 'Article'
-  | 'SearchAction';
+type SchemaType = 'Website' | 'Breadcrumb' | 'Person' | 'LocalBusiness' | 'Service' | 'Article';
 
 interface StructuredDataProps {
-  type?: SchemaType;
+  type: SchemaType;
+  pageName?: string;
   article?: {
     title?: string;
     description?: string;
@@ -35,59 +28,17 @@ interface StructuredDataProps {
 }
 
 const StructuredData: React.FC<StructuredDataProps> = memo(
-  ({ type = 'Organization', article, service }) => {
+  ({ type, pageName, article, service }) => {
     const { t, i18n } = useTranslation();
     const location = useLocation();
     const siteName = t('common.companyName');
     const inLanguage = i18n.language === 'en' ? 'en-US' : 'ko-KR';
     const currentUrl = `${SITE_URL}${location.pathname.replace(/\/$/, '') || '/'}`;
 
-    const organizationSchema = {
-      '@context': 'https://schema.org',
-      '@type': 'Organization',
-      name: siteName,
-      alternateName: ['Emelmujiro', 'emelmujiro', `${siteName} AI`],
-      url: SITE_URL,
-      logo: `${SITE_URL}/logo512.png`,
-      description: t('seo.site.description'),
-      address: {
-        '@type': 'PostalAddress',
-        addressCountry: 'KR',
-        addressLocality: t('contact.info.address'),
-      },
-      contactPoint: {
-        '@type': 'ContactPoint',
-        telephone: t('contact.info.phone'),
-        contactType: t('seo.contactType'),
-        email: CONTACT_EMAIL,
-        availableLanguage: ['Korean', 'English'],
-      },
-      sameAs: ['https://github.com/researcherhojin'],
-      founder: {
-        '@type': 'Person',
-        name: t('seo.personName'),
-        jobTitle: 'CEO',
-      },
-      foundingDate: '2022',
-      numberOfEmployees: {
-        '@type': 'QuantitativeValue',
-        minValue: 1,
-        maxValue: 10,
-      },
-      areaServed: {
-        '@type': 'Country',
-        name: t('seo.countryName'),
-      },
-      serviceType: [
-        t('services.consulting.title'),
-        t('services.education.title'),
-        t('services.llmGenai.title'),
-      ],
-    };
-
     const websiteSchema = {
       '@context': 'https://schema.org',
       '@type': 'WebSite',
+      '@id': `${SITE_URL}/#website`,
       name: siteName,
       url: SITE_URL,
       description: t('seo.site.description'),
@@ -106,19 +57,13 @@ const StructuredData: React.FC<StructuredDataProps> = memo(
           '@type': 'ListItem',
           position: 1,
           name: t('common.home'),
-          item: SITE_URL,
+          item: location.pathname.startsWith('/en/') ? `${SITE_URL}/en` : `${SITE_URL}/`,
         },
         {
           '@type': 'ListItem',
           position: 2,
-          name: t('common.representativeProfile'),
-          item: `${SITE_URL}/profile`,
-        },
-        {
-          '@type': 'ListItem',
-          position: 3,
-          name: t('privacy.title'),
-          item: `${SITE_URL}/privacy`,
+          name: pageName,
+          item: currentUrl,
         },
       ],
     };
@@ -161,13 +106,6 @@ const StructuredData: React.FC<StructuredDataProps> = memo(
         addressCountry: 'KR',
         addressLocality: t('contact.info.address'),
       },
-      geo: {
-        '@type': 'GeoCoordinates',
-        latitude: 37.566826,
-        longitude: 126.9786567,
-      },
-      openingHours: 'Mo-Fr 09:00-18:00',
-      priceRange: '$$',
       hasOfferCatalog: {
         '@type': 'OfferCatalog',
         name: `${t('services.education.title')} & ${t('services.consulting.title')}`,
@@ -258,25 +196,13 @@ const StructuredData: React.FC<StructuredDataProps> = memo(
         }
       : {};
 
-    // SearchAction schema — currently points to the home page since blog is
-    // under construction. Update the urlTemplate when blog is re-enabled.
-    const searchActionSchema = {
-      '@context': 'https://schema.org',
-      '@type': 'WebSite',
-      '@id': `${SITE_URL}/#website`,
-      name: siteName,
-      url: SITE_URL,
-    };
-
     const schemas: Record<SchemaType, Record<string, unknown>> = {
-      Organization: organizationSchema,
       Website: websiteSchema,
       Breadcrumb: breadcrumbSchema,
       Person: personSchema,
       LocalBusiness: localBusinessSchema,
       Service: serviceSchema,
       Article: articleSchema,
-      SearchAction: searchActionSchema,
     };
 
     const selectedSchema = schemas[type];

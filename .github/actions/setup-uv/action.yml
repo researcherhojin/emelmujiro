@@ -16,4 +16,4 @@ runs:
     - name: Install backend dependencies
       shell: bash
       working-directory: ./backend
-      run: uv sync --frozen --extra dev
+      run: uv sync --locked --extra dev

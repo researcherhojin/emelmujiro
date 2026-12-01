@@ -56,7 +56,9 @@ class RequestSecurityMiddleware:
             return HttpResponseForbidden("Access denied")
 
         # Rate limiting check (skip exempt paths like health check)
-        if request.path not in self.RATE_LIMIT_EXEMPT_PATHS and self.is_rate_limited(ip_address):
+        if request.path not in self.RATE_LIMIT_EXEMPT_PATHS and self.is_rate_limited(
+            ip_address, article_head=request.path == "/api/article-head/"
+        ):
             logger.warning(f"Rate limited IP: {ip_address}")
             return JsonResponse({"error": "Too many requests. Please try again later."}, status=429)
 
@@ -75,7 +77,7 @@ class RequestSecurityMiddleware:
         """Check if IP is temporarily blocked (set by block_ip_temporarily)"""
         return cache.get(temp_block_key(ip_address), False)
 
-    def is_rate_limited(self, ip_address):
+    def is_rate_limited(self, ip_address, *, article_head=False):
         """Fixed one-hour window per IP, starting at that IP's first request.
 
         Deliberately not cache.incr(): BaseCache.incr() re-saves the key with no
@@ -86,7 +88,7 @@ class RequestSecurityMiddleware:
         workers; per the docs, incr() on this backend was a two-step
         retrieve/update too.
         """
-        key = rate_limit_key(ip_address)
+        key = rate_limit_key(ip_address, article_head=article_head)
         now = time.time()
 
         entry = cache.get(key)

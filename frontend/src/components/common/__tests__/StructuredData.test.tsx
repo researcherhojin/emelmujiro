@@ -46,10 +46,10 @@ vi.mock('react-helmet-async', () => ({
 import { MemoryRouter } from 'react-router';
 import StructuredData from '../StructuredData';
 
-const renderStructuredData = (props = {}) => {
+const renderStructuredData = (props: React.ComponentProps<typeof StructuredData>, route = '/') => {
   return render(
     <HelmetProvider>
-      <MemoryRouter>
+      <MemoryRouter initialEntries={[route]}>
         <StructuredData {...props} />
       </MemoryRouter>
     </HelmetProvider>
@@ -67,15 +67,6 @@ describe('StructuredData', () => {
     vi.clearAllMocks();
     capturedJsonLd = '';
     mockLanguage = 'ko';
-  });
-
-  it('renders Organization schema by default', () => {
-    renderStructuredData();
-    const data = getJsonLd();
-
-    expect(data['@context']).toBe('https://schema.org');
-    expect(data['@type']).toBe('Organization');
-    expect(data.name).toBe('common.companyName');
   });
 
   it('renders Website schema when type is Website', () => {
@@ -98,12 +89,15 @@ describe('StructuredData', () => {
   });
 
   it('renders Breadcrumb schema when type is Breadcrumb', () => {
-    renderStructuredData({ type: 'Breadcrumb' });
+    renderStructuredData({ type: 'Breadcrumb', pageName: '문의하기' }, '/contact');
     const data = getJsonLd();
 
     expect(data['@type']).toBe('BreadcrumbList');
     expect(data.itemListElement).toBeDefined();
-    expect(data.itemListElement.length).toBeGreaterThan(0);
+    expect(data.itemListElement.map((item: { item: string }) => item.item)).toEqual([
+      'https://emelmujiro.com/',
+      'https://emelmujiro.com/contact',
+    ]);
     expect(data.itemListElement[0].name).toBe('common.home');
   });
 
@@ -158,12 +152,17 @@ describe('StructuredData', () => {
     expect(data.telephone).toBe('contact.info.phone');
   });
 
-  it('renders SearchAction schema', () => {
-    renderStructuredData({ type: 'SearchAction' });
-    const data = getJsonLd();
-
-    expect(data['@type']).toBe('WebSite');
-    expect(data.name).toBe('common.companyName');
+  it('uses the English home and current English page in breadcrumbs', () => {
+    renderStructuredData({ type: 'Breadcrumb', pageName: 'Contact Us' }, '/en/contact');
+    expect(getJsonLd().itemListElement).toEqual([
+      { '@type': 'ListItem', position: 1, name: 'common.home', item: 'https://emelmujiro.com/en' },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: 'Contact Us',
+        item: 'https://emelmujiro.com/en/contact',
+      },
+    ]);
   });
 
   it('has displayName set to StructuredData', () => {

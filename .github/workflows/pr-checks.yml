@@ -666,7 +666,7 @@ jobs:
           flag backend '^(backend/(Dockerfile|\.dockerignore|pyproject\.toml|uv\.lock)|scripts/deploy/verify-backend-image\.sh)$'
           flag postgres '^docker/postgres/'
           flag umami '^docker/umami/'
-          flag nginx '^(docker-compose\.yml|frontend/nginx\.conf|docker/nginx/.+)$'
+          flag nginx '^(docker-compose\.yml|frontend/(nginx\.conf|index\.html)|docker/nginx/.+)$'
 
       - name: Build and verify backend image
         if: steps.changed.outputs.backend == 'true'
