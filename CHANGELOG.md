@@ -9,6 +9,7 @@ Retiring the release number is not a statement about API compatibility. `backend
 ## Merged since [1.0.0]
 
 - deps(frontend): update the ESLint dependency `cross-spawn` to 7.1.2 and the Lighthouse dependency `glob` to 14.0.7 to address GHSA-ghv9-86vm-4v8m and GHSA-qxr8-q827-836c.
+- fix(frontend): render startup diagnostics as plain text and assign recovery links through the DOM when the application fails to load.
 
 - docs(rules): document the 7-module `backend/api/tests/` layout in `.claude/rules/backend.md` and record the #840 grouped-Tiptap `overrides` / `@tiptap/pm` split lesson in `.claude/skills/gotchas/SKILL.md`.
 - test(frontend): add dedicated unit tests for `Toast`, `MarkdownRenderer`, and `LoginPage`, and clear `BlogDetail`'s post-delete navigation timer on unmount.
