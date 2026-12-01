@@ -8,6 +8,8 @@ Retiring the release number is not a statement about API compatibility. `backend
 
 ## Merged since [1.0.0]
 
+- docs(repo): correct the Umami lockfile and deployment verification steps, record when Dependabot resolved the alerts from #855, and align route, local E2E and commit instructions with CI.
+
 - fix(security): rebuild Umami as `3.4.0-security-8` with patched cross-spawn in the build and runtime locks and glob 14.0.7 in the build lock. [cross-spawn advisory](https://github.com/advisories/GHSA-ghv9-86vm-4v8m) · [glob advisory](https://github.com/advisories/GHSA-qxr8-q827-836c)
 
 - docs(ops): clarify which commit the deployment verifies and how to build each candidate image before running its checks.

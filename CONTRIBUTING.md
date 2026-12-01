@@ -13,7 +13,7 @@ Fork → clone → follow [README — Getting Started](README.md#getting-started
 ## Workflow checklist
 
 1. **Branch**: `feature/<name>` or `fix/<description>`, targeting `main`.
-2. **Commit messages**: Conventional Commits in English — `type(scope): description`, types `feat fix docs style refactor test chore perf deps-dev deps ci`. Enforced by `scripts/repo/check-commit-msg.sh`, which both the `commit-msg` hook and CI call; change accepted types there only. ASCII is required on the subject line; `git commit --no-verify` is the escape for a non-ASCII proper noun.
+2. **Commit messages.** Write an English ASCII subject in the form `type(scope): description`. Put the original spelling of a non-ASCII proper noun in the body. The local `commit-msg` hook and PR CI both run the [commit-message checker](scripts/repo/check-commit-msg.sh), which lists the accepted types.
 3. **Keep CI enabled for contributor commits.** Avoid bracketed skip markers in the subject or body and the `skip-checks: true` trailer. Escape brackets to discuss a marker (`\[skip ci\]`). The commit-message checker rejects both forms and allows the generated README sync commit's bracketed marker. [GitHub Actions skip instructions](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/skip-workflow-runs)
 4. **One issue per PR, ≤ 3 commits**, no mid-PR scope expansion. Defer follow-ups to a new issue.
 5. **Before pushing**, run `make test` and `make lint` from the repo root. The pre-commit hook runs ESLint from the frontend workspace and Black and Flake8 from `backend/`. When changing the lint-staged configuration, run `npm run check:scripts` to exercise paths with spaces in a temporary repository. [lint-staged documentation](https://github.com/lint-staged/lint-staged)

@@ -59,18 +59,27 @@ containers and network created by that invocation. It does not load `.env` or
 mount production volumes. `UMAMI_TEST_IMAGE` and `UMAMI_TEST_DB_IMAGE` can select
 other locally built candidates.
 
-PR CI's `Docker Images` job runs the same build and `verify.sh`, with
-`UMAMI_TEST_IMAGE=emelmujiro/umami:ci-check`, for every PR that changes a
-non-Markdown file under `docker/umami/`, so an edit to this README alone
-builds nothing. It pushes nothing and uses no layer cache. The deploy applies
-the same rule: `auto-deploy.sh` rebuilds the analytics images only for a
-non-Markdown change under `docker/umami`, `docker/postgres` or
-`docker-compose.yml`.
+PR CI's `Docker Images` job builds a local `emelmujiro/umami:ci-check`
+candidate and runs `verify.sh` when a non-Markdown file under `docker/umami/`
+changes. On deployment, the host rebuilds both analytics images with
+`--pull --no-cache` when either recipe has a non-Markdown change,
+`docker-compose.yml` changes, or either image is missing locally. Otherwise
+it starts the images already tagged on the host. Alpine package upgrades
+resolve at build time, so the CI and deployed image IDs can differ.
+[PR checks](../../.github/workflows/pr-checks.yml) · [Deployment script](../../scripts/deploy/auto-deploy.sh) · [Compose build options](https://docs.docker.com/reference/cli/docker/compose/build/)
 
-Scan the final image with Trivy and retain its JSON report. A successful build
-alone does not establish that all reported vulnerabilities have been removed.
-Alpine package upgrades resolve against the current stable repositories; record
-the final image digest alongside the scan for the deployed artifact.
+After the deploy finishes and Umami is healthy, run these from the repository
+root on the Docker host. The scanner checks each running container's image ID
+and rejects the result if a container or image changes during the scan.
+The report command checks that the latest summary is fresh and clean.
+
+```sh
+npm run security:images
+npm run security:report
+```
+
+Keep the summary and Trivy reports in the private location documented in the
+[security runbook](../../docs/intents/infra/security-monitoring.md#manual-operation).
 
 ## Database verification
 
@@ -95,17 +104,24 @@ index was valid and ready, and both analytics containers reported healthy.
 2. Refresh `package.json` and `pnpm-workspace.yaml` from that source, retaining
    only required security patches. Keep the upstream application version intact
    and review migrations before changing the upstream commit.
-3. In the full source checkout, overlay those two files and run
-   `npx --yes pnpm@12.3.4 install --lockfile-only --ignore-scripts`. Copy the
-   resulting `pnpm-lock.yaml` into this directory. The full checkout is required
-   because it contains upstream's API-client and MCP workspaces.
-4. Update the runtime manifest and overrides in `runner/`, then run the same
-   lockfile command from that directory. Keep Prisma versions synchronized with
-   the builder and Dockerfile's engine assertion. Neither build stage resolves
-   new dependency versions during a normal build.
+3. In a disposable checkout of the full upstream source, overlay the builder's
+   `package.json`, `pnpm-workspace.yaml`, current `pnpm-lock.yaml` and the
+   patch files at the paths declared in `patchedDependencies`. Keep the upstream
+   API-client and MCP workspaces. Run
+   `npx --yes pnpm@12.3.4 install --lockfile-only --ignore-scripts`, review
+   the lockfile diff and copy it back to `docker/umami/`.
+4. For the runtime lock, copy the three files from `runner/` into a separate
+   directory outside the builder workspace. Apply the runtime manifest and
+   override changes there, run the same lockfile command and copy the reviewed
+   files back to `runner/`. Keep Prisma aligned with the Dockerfile's engine
+   assertion. The Docker build verifies the builder with
+   `pnpm install --frozen-lockfile` and the runner with
+   `pnpm install --frozen-lockfile --prod`. [pnpm install](https://pnpm.io/cli/install) · [pnpm patch files](https://pnpm.io/cli/patch#patcheddependencies)
 5. Refresh the Node base digest and the official image used for `geo/`. The
    geography database stays at that image's snapshot until this pin is updated;
    do not replace it with an unchecked download from a moving branch.
-6. Rebuild, run the disposable verification and scan again. Deploy the exact
-   tested image and record its digest. Remove this custom recipe once an official
-   release provides the fixes and passes the same checks.
+6. Run the disposable verification and scan the local candidate by image ID
+   with Trivy. After the host deploys the reviewed recipe, verify the running
+   images as described in [Build and verify](#build-and-verify).
+   Remove this custom recipe once an official release provides the fixes
+   and passes the same checks.
