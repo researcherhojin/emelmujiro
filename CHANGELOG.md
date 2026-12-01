@@ -8,6 +8,8 @@ Retiring the release number is not a statement about API compatibility. `backend
 
 ## Merged since [1.0.0]
 
+- fix(security): rebuild Umami as `3.4.0-security-8` with patched cross-spawn in the build and runtime locks and glob 14.0.7 in the build lock. [cross-spawn advisory](https://github.com/advisories/GHSA-ghv9-86vm-4v8m) · [glob advisory](https://github.com/advisories/GHSA-qxr8-q827-836c)
+
 - docs(ops): clarify which commit the deployment verifies and how to build each candidate image before running its checks.
 
 - test(e2e): pin the manual Firefox job to Ubuntu 24.04 and check the contact email inside the main content.
