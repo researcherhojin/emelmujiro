@@ -2,14 +2,14 @@
 status: dropped
 module: blog
 created: 2026-10-17
-updated: 2026-11-22
+updated: 2026-12-01
 ---
 
 # A crawler that does not run JavaScript sees each post's own title, description and canonical
 
 ## Intent
 
-- **Problem**: since 2026-09-24, `/insights/:slug` falls back to `app.html`, the pristine shell (`.claude/rules/frontend-build.md` `SSG prerender + nginx routing`). A crawler that does not run JavaScript therefore gets no title, description or canonical for a blog post. That is consistent, but empty; before 2026-09-24 it got the homepage's, which was worse. Google renders JavaScript, and the rendered DOM was correct when measured on 2026-09-24.
+- **Problem recorded in October 2026**: from 2026-09-24, `/insights/:slug` falls back to `app.html`, the pristine shell (`.claude/rules/frontend-build.md` `SSG prerender + nginx routing`). A crawler that does not run JavaScript therefore gets no title, description or canonical for a blog post. That is consistent, but empty; before 2026-09-24 it got the homepage's, which was worse. Google renders JavaScript, and the rendered DOM was correct when measured on 2026-09-24.
 - **Outcome wanted**: either the raw HTML of each post URL carries its own head tags, or it is shown that Google indexes posts correctly without them and this is closed as `dropped`.
 - **Affected systems** (if prerendering): `frontend/scripts/prerender.ts`, `frontend/scripts/generate-sitemap.ts`, the SPA-fallback regex in `frontend/nginx.conf` and its mirror in `frontend/scripts/e2e-server.ts`, `npm run check:routes`, the "expected 10" staged-document guard in `scripts/deploy/auto-deploy.sh`, `e2e/seo.spec.ts`.
 - **Constraints**: posts are created in Django admin, not by a deploy, so a build-time snapshot is stale from the next publish or edit until the next deploy. A deleted post would keep serving its old raw HTML until then. Prerender already fails the build on any API error (`.claude/rules/frontend-build.md`, "Prerender reads the live API").
@@ -39,3 +39,5 @@ Dropped on 2026-11-16 (owner delegated the decision), option (c). Search Console
 Re-raise if a post URL appears in a not-indexed bucket with its rendered head correct, or if a crawler that does not run JavaScript becomes a target.
 
 On 2026-11-22, the route consistency check still classified `/insights/:slug` and its English equivalent as client-rendered routes. The sitemap test still gives English URLs only to posts with a current translation. [Current build rules](../../../.claude/rules/frontend-build.md#frontend-build-rules) · [Google Search Central on JavaScript rendering](https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics)
+
+On 2026-12-01, commit `365938ce` implemented option (b) for link previews. nginx requests the current public article metadata from Django when serving the shell. The November decision to drop build-time post snapshots still applies. [Article head view](../../../backend/api/views.py) · [Build and routing rules](../../../.claude/rules/frontend-build.md#frontend-build-rules)

@@ -8,6 +8,8 @@ Retiring the release number is not a statement about API compatibility. `backend
 
 ## Merged since [1.0.0]
 
+- docs(repo): align article preview, rate limit and CI instructions with the implementation and correct Bash exit-status guidance.
+
 - test(seo): verify homepage schemas in the raw response and the mounted application, and target service cards explicitly in modal gesture checks.
 
 - deps(frontend): update the ESLint dependency `cross-spawn` to 7.1.2 and the Lighthouse dependency `glob` to 14.0.7 to address GHSA-ghv9-86vm-4v8m and GHSA-qxr8-q827-836c.

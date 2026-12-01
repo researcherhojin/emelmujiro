@@ -129,7 +129,9 @@ The dependency audit includes development dependencies. Run `npm run security:se
    curl -fsS https://api.emelmujiro.com/api/health/
    ```
 
-4. **After an analytics database upgrade, verify PostgreSQL separately.** Check the running server version and follow the release's instructions for any affected indexes. [Umami database verification](docker/umami/README.md#database-verification)
+4. **After deploying article preview changes, check a published article.** Open a post from `/insights` and inspect its page source. The title, `og:title` and canonical URL should agree with the rendered page. For a current English translation, repeat on the English URL. If the translation is missing or stale, the English page should point to the Korean canonical. [Article routing and preview checks](.claude/rules/frontend-build.md#frontend-build-rules)
+
+5. **After an analytics database upgrade, verify PostgreSQL separately.** Check the running server version and follow the release's instructions for any affected indexes. [Umami database verification](docker/umami/README.md#database-verification)
 
 ## Architecture
 
