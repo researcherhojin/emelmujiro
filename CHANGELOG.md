@@ -11,7 +11,7 @@ Retiring the release number is not a statement about API compatibility. `backend
 - deps(frontend): update the ESLint dependency `cross-spawn` to 7.1.2 and the Lighthouse dependency `glob` to 14.0.7 to address GHSA-ghv9-86vm-4v8m and GHSA-qxr8-q827-836c.
 - fix(frontend): render startup diagnostics as plain text and assign recovery links through the DOM when the application fails to load.
 - fix(site): serve current public article previews, align page schemas and English contact copy, improve loading contrast and use Pretendard dynamic subsets.
-- ci(quality): check backend lock freshness and add an on-demand Firefox run on Ubuntu.
+- ci(quality): check backend lock freshness and add an on-demand Firefox run on Ubuntu using a disposable API and the locked browser.
 
 - docs(rules): document the 7-module `backend/api/tests/` layout in `.claude/rules/backend.md` and record the #840 grouped-Tiptap `overrides` / `@tiptap/pm` split lesson in `.claude/skills/gotchas/SKILL.md`.
 - test(frontend): add dedicated unit tests for `Toast`, `MarkdownRenderer`, and `LoginPage`, and clear `BlogDetail`'s post-delete navigation timer on unmount.

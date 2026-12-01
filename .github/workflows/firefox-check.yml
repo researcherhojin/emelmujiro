@@ -16,6 +16,7 @@ jobs:
       - run: npx playwright install --with-deps chromium firefox
         working-directory: frontend
       - uses: ./.github/actions/setup-uv
+      # cspell:ignore noreload connrefused
       - name: Start disposable API for sitemap and browser reads
         working-directory: backend
         env:
