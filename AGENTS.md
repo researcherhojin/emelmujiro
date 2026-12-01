@@ -2,7 +2,11 @@
 
 Full-stack monorepo (**React 19 + Vite** frontend, **Django 6 + DRF** backend), self-hosted via Docker behind a Cloudflare Tunnel. This file is the fast-ramp-up / mistake-avoidance index. The **deep, authoritative rules live in `CLAUDE.md` and the path-scoped `.claude/rules/{frontend,frontend-build,backend,ci,claude-config}.md`** — read the matching one for the task; do not duplicate them here.
 
-**Operating principle (from `CLAUDE.md`):** counts and claims _about the codebase_ are exact and verifiable — no `+` / `≥` / round-figure handwaves in this doc, `README.md`, `CHANGELOG.md`, or commit messages. Marketing copy in the UI itself is the only exemption.
+**Evidence standard:** call a result verified only after running the check and observing its exit status and output. Keep reproduced failures separate from static risks and unverified assumptions. Codebase counts and claims in this file, `README.md`, `CHANGELOG.md`, and commit messages must be exact. Marketing copy shown in the UI is exempt.
+
+**Report boundaries:** distinguish the checked-out commit from the deployed SHA. A successful build or HTTP 200 alone does not establish a successful deployment. Do not claim a test, scan, backup restore, production action, or external service check that you did not run and observe. Use official tool documentation for configuration decisions and link the applicable references.
+
+**Keep instructions scoped:** this file is the short repository entry point. Detailed rules belong in `CLAUDE.md` or a path-scoped rule under `.claude/rules/`. Avoid duplicating detailed procedures here.
 
 ## Read first by task
 
