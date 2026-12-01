@@ -97,7 +97,7 @@ make test-ci               # Vitest and Django tests with coverage
 make lint                  # ESLint, Black check, and Flake8
 make lint-fix              # ESLint fixes and Black formatting
 make update-test-counts    # Regenerate README test counts locally (CI auto-syncs on main)
-make health                # Docker health diagnostic (containers, resources, endpoints)
+make health                # Check Compose health, resources, endpoints and recent errors
 npm run security:dependencies  # Audit npm dependencies and scan all four lock files
 
 # From frontend/: npm run validate (lint + type-check + coverage) and npm run test:e2e (Playwright).
@@ -121,6 +121,10 @@ The dependency audit includes development dependencies. Run `npm run security:se
    ```bash
    docker compose logs --since 24h --tail 200 backend frontend umami umami-db
    ```
+
+   Run `make health` to check the current backend and Umami containers for matching error lines over the last hour. A log read failure makes the command exit unsuccessfully, including in cron mode.
+
+   For Django file logs, `make logs-security` prints the current security log and `make logs-debug` prints the last 100 lines of the current debug log. An empty file produces no log entries. If the container or file is unavailable, the command reports the error and exits unsuccessfully. [Docker Compose exec](https://docs.docker.com/reference/cli/docker/compose/exec/)
 
 3. **Verify the deployed commit.** Confirm both URLs report `status: healthy` and the same `commit` SHA tested by the run that triggered the deployment. The site URL exercises nginx's API proxy. The API subdomain exercises the tunnel's direct backend route. [Main CI/CD](https://github.com/researcherhojin/emelmujiro/actions/workflows/main-ci-cd.yml)
 

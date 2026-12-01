@@ -85,7 +85,7 @@ export function refreshImages({
     return { image: value[0] as string, reference: value[1] as string };
   };
   const health = (reload = false) =>
-    verifyRuntime({ run, sha: result.source, reload, attempts: reload ? 12 : 1 });
+    verifyRuntime({ run, sha: result.source, compose, reload, attempts: reload ? 12 : 1 });
   const replace = (service: Service) =>
     run('docker', [
       ...compose,

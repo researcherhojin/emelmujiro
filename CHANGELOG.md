@@ -8,6 +8,9 @@ Retiring the release number is not a statement about API compatibility. `backend
 
 ## Merged since [1.0.0]
 
+- fix(ops): report Docker log read failures, count backend and Umami output from both streams, and preserve errors from the Django file log commands. Scope resource checks to the running project containers and report unavailable measurements. Probe the published loopback ports and require HTTP 405 from the read-only analytics check during diagnostics, deployment and image refresh.
+- fix(deploy): validate the candidate nginx configuration and reconcile the live file mount on same-commit retries. Exercise recovery with a disposable Compose project.
+
 - docs(repo): align article preview, rate limit and CI instructions with the implementation and correct Bash exit-status guidance.
 
 - test(seo): verify homepage schemas in the raw response and the mounted application, and target service cards explicitly in modal gesture checks.

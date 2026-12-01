@@ -102,10 +102,10 @@ logs:
 	docker compose logs -f
 
 logs-security:
-	docker compose exec backend cat /app/logs/security.log 2>/dev/null || echo "No security log yet"
+	docker compose exec -T backend cat /app/logs/security.log
 
 logs-debug:
-	docker compose exec backend tail -100 /app/logs/debug.log 2>/dev/null || echo "No debug log yet"
+	docker compose exec -T backend tail -n 100 /app/logs/debug.log
 
 health: ## Docker health diagnostic (containers, resources, endpoints, errors)
 	./scripts/deploy/health-check.sh

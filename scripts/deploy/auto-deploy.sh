@@ -111,17 +111,6 @@ if [ "$(git rev-parse HEAD)" != "$TARGET_SHA" ]; then
   echo "$LOG_PREFIX WARNING: HEAD $(git rev-parse HEAD) is ahead of requested $TARGET_SHA — deploying HEAD"
 fi
 
-# Detect whether this pull changed the nginx config. nginx.conf is a bind mount,
-# so a plain `docker compose up -d frontend` will NOT apply edits: compose sees
-# no service change (no-op), and on macOS Docker the mount keeps the pre-pull
-# inode after git rewrites the file, so even an `nginx -s reload` reads a stale
-# view. When it changed, the frontend container is force-recreated below.
-NGINX_CONF_CHANGED=false
-if ! git diff --quiet "$PREV_HEAD" HEAD -- frontend/nginx.conf; then
-  NGINX_CONF_CHANGED=true
-  echo "$LOG_PREFIX nginx.conf changed — frontend will be force-recreated"
-fi
-
 # Detect whether this pull changed an analytics build input. The nightly refresh
 # (scripts/maintenance/refresh-images.ts) re-points the umami-db and umami tags at
 # verified candidates, and a cached rebuild would bring back an older image than
@@ -241,7 +230,6 @@ fi
 # is missing locally (a fresh host); otherwise start what the tags point to, which
 # after a nightly refresh is the verified candidate. A cached rebuild would bring
 # back an older image. The frontend recipe follows the same rule in its own step below.
-UMAMI_CONTAINER_BEFORE=$(docker container inspect --format '{{.Id}}' emelmujiro-umami 2>/dev/null || true)
 if ! ANALYTICS_IMAGES=$(docker compose config --images umami-db umami); then
   echo "$LOG_PREFIX Could not resolve the analytics image names"
   exit 1
@@ -283,11 +271,6 @@ if [ "$ANALYTICS_IMAGE_MISSING" = true ]; then
     docker image inspect "$IMAGE_ID" >/dev/null
   done
 fi
-UMAMI_CONTAINER_AFTER=$(docker container inspect --format '{{.Id}}' emelmujiro-umami)
-ANALYTICS_RECREATED=false
-if [ "$UMAMI_CONTAINER_BEFORE" != "$UMAMI_CONTAINER_AFTER" ]; then
-  ANALYTICS_RECREATED=true
-fi
 # The frontend recipe follows the analytics rule: build only when its inputs
 # changed or its image is missing, else keep what the tag points to. When it
 # does build, skip the layer cache: a cached `apk upgrade` layer is older than
@@ -303,36 +286,7 @@ if [ "$FRONTEND_INPUTS_CHANGED" = true ] || ! docker image inspect "$FRONTEND_IM
 else
   echo "$LOG_PREFIX Frontend inputs unchanged — keeping the current frontend image"
 fi
-if [ "$NGINX_CONF_CHANGED" = true ]; then
-  # Validate the new nginx.conf before applying it, so a syntax error aborts the
-  # deploy WITHOUT killing the running frontend. Test INSIDE the running
-  # container: it sits on the compose network, so `proxy_pass` upstreams
-  # (`backend`, `umami`) resolve — a throwaway `docker run` is off-network and
-  # false-fails with "host not found in upstream". Copy to a temp path because
-  # the live mount still serves the stale inode until the recreate below.
-  echo "$LOG_PREFIX Validating new nginx.conf..."
-  if docker ps --format '{{.Names}}' | grep -qx emelmujiro-frontend; then
-    docker cp frontend/nginx.conf emelmujiro-frontend:/tmp/nginx-new.conf
-    if ! docker exec emelmujiro-frontend nginx -t -c /tmp/nginx-new.conf; then
-      echo "$LOG_PREFIX ERROR: new nginx.conf failed validation — keeping current config, aborting deploy"
-      docker exec emelmujiro-frontend rm -f /tmp/nginx-new.conf || true
-      exit 1
-    fi
-    docker exec emelmujiro-frontend rm -f /tmp/nginx-new.conf || true
-  else
-    echo "$LOG_PREFIX frontend container not running — skipping pre-validation"
-  fi
-  docker compose up -d --no-build --force-recreate frontend
-else
-  docker compose up -d --no-build frontend
-fi
-if [ "$ANALYTICS_RECREATED" = true ]; then
-  # nginx resolves the static analytics upstream at startup/reload. Any umami
-  # recreate (fallback above, or a real image change through `up -d --build`)
-  # can give it a new address even though its service name is unchanged.
-  docker exec emelmujiro-frontend nginx -t
-  docker exec emelmujiro-frontend nginx -s reload
-fi
+bash "$REPO_DIR/scripts/deploy/apply-nginx-config.sh" "$REPO_DIR/frontend/nginx.conf"
 
 # Shared bounded readiness checks: deployment and refresh enforce the same contract.
 node "$REPO_DIR/scripts/deploy/verify-runtime.ts" "$GIT_COMMIT"

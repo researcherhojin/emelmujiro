@@ -2,7 +2,7 @@
 status: shipped
 module: infra
 created: 2026-10-22
-updated: 2026-11-22
+updated: 2026-12-02
 ---
 
 # Run reproducible local security audits with typed operational modules
@@ -108,8 +108,9 @@ Re-measured after the session above ended:
 - `ab121c7e` (#630) builds both analytics images with `provenance: false` and
   `sbom: false`. It reloads nginx whenever the umami container changes; before,
   the reload ran only in the fallback, so a real image change could leave nginx
-  on a stale upstream. The health gate now also requires a 4xx from
-  `/umami/api/send` through nginx. A stubbed harness covered six branch cases.
+  on a stale upstream. That version accepted any 4xx from `/umami/api/send`
+  through nginx. The current GET check requires 405. A stubbed harness
+  covered the six original branch cases.
 - Rollout: `ab121c7e` deployed with the previous script (`auto-deploy.sh` edits
   apply one deploy late). Its fallback recreated the pair once and reloaded
   nginx. During umami startup nginx logged two refused connections, at

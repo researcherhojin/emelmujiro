@@ -52,7 +52,10 @@ function fixture(
     }
     if (binary === 'docker' && args[0] === 'image') return candidate;
     if (binary === 'docker' && args[0] === 'tag') tags[args[2]] = args[1];
-    if (binary === 'docker' && args[0] === 'compose') {
+    if (binary === 'docker' && args.includes('port')) {
+      return `127.0.0.1:${args.at(-1)}`;
+    }
+    if (binary === 'docker' && args[0] === 'compose' && args.includes('up')) {
       const service = args.at(-1)!;
       images[service] = tags[`image/${service}`];
       state.applied++;
@@ -93,7 +96,7 @@ test('refresh verifies candidates and backup before replacement, preserves SHA a
   assert.equal(f.state.applied, 4);
   assert.deepEqual(result.running, result.candidates);
   const applied = f.calls
-    .filter(([bin, args]) => bin === 'docker' && args[0] === 'compose')
+    .filter(([bin, args]) => bin === 'docker' && args[0] === 'compose' && args.includes('up'))
     .map(([, args]) => args.at(-1));
   assert.deepEqual(applied, ['umami-db', 'umami', 'backend', 'frontend']);
   const nginx = f.calls.find(([bin, args]) => bin === 'sh' && args[0].endsWith('nginx/verify.sh'));
@@ -101,7 +104,9 @@ test('refresh verifies candidates and backup before replacement, preserves SHA a
   // The candidate is checked with the deployed source tree's config, not the live checkout's.
   assert.match(nginx[1][1], /^emelmujiro\/refresh-frontend:/);
   assert.equal(nginx[1][2], path.join(nginx[1][0], '../../../frontend/nginx.conf'));
-  const firstApply = f.calls.findIndex(([bin, args]) => bin === 'docker' && args[0] === 'compose');
+  const firstApply = f.calls.findIndex(
+    ([bin, args]) => bin === 'docker' && args[0] === 'compose' && args.includes('up')
+  );
   assert.ok(
     f.calls.findIndex(([bin, args]) => bin === 'python3' && args[0].endsWith('backup-verify.py')) <
       firstApply
@@ -170,7 +175,13 @@ for (const failAt of [0, 1, 2, 3]) {
   test(`partial replacement failure ${failAt} restores previous images`, (t) => {
     let failed = false;
     const f = fixture(t, (bin, args, state) => {
-      if (!failed && bin === 'docker' && args[0] === 'compose' && state.applied === failAt) {
+      if (
+        !failed &&
+        bin === 'docker' &&
+        args[0] === 'compose' &&
+        args.includes('up') &&
+        state.applied === failAt
+      ) {
         failed = true;
         return true;
       }
@@ -184,7 +195,10 @@ for (const failAt of [0, 1, 2, 3]) {
 }
 
 test('failed rollback remains failure and cannot appear as a fresh success', (t) => {
-  const f = fixture(t, (bin, args) => bin === 'docker' && args[0] === 'compose');
+  const f = fixture(
+    t,
+    (bin, args) => bin === 'docker' && args[0] === 'compose' && args.includes('up')
+  );
   const result = refreshImages({ ...f, trivy: 'trivy' });
   assert.equal(result.success, false);
   assert.equal(result.recovery, 'failed');
@@ -264,7 +278,7 @@ test('Compose can replace a container and then fail; rollback still restores it'
   let failed = false;
   f.run = (binary, args) => {
     const output = original(binary, args);
-    if (!failed && binary === 'docker' && args[0] === 'compose') {
+    if (!failed && binary === 'docker' && args[0] === 'compose' && args.includes('up')) {
       failed = true;
       throw new Error('recreated then timed out');
     }

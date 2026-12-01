@@ -2,7 +2,7 @@
 status: shipped
 module: infra
 created: 2026-11-09
-updated: 2026-11-10
+updated: 2026-12-02
 ---
 
 # A deploy keeps the analytics images the nightly refresh verified
@@ -19,7 +19,7 @@ updated: 2026-11-10
 - **Constraints**:
   - An edit to `auto-deploy.sh` takes effect one deploy late (`ci.md`).
   - The image-identity fallback (#630) must stay.
-  - The nginx reload when the umami container changes, and the `/umami/api/send` 4xx check, must stay.
+  - The deployed nginx must resolve the current Umami address. The shared readiness check expects HTTP 405 from a GET to the POST-only `/umami/api/send` route. [Deployment rules](../../../.claude/rules/ci.md)
 - **Open questions**: none. On 2026-11-09 the owner chose "build only when inputs change" over "always `--pull --no-cache`", which adds the full Umami build to every deploy and replaces images without the refresh's verification, and over "record only".
 
 ## Spec
