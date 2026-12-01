@@ -66,12 +66,39 @@ test.describe('Error States', () => {
     // The record-only handler relies on the 5 s timeout in index.html for real
     // failures; block every script chunk so the app cannot mount.
     await page.route('**/assets/*.js', (route) => route.abort());
-    await page.goto('/');
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    const diagnostic = 'Could not load <module>';
+    await page.evaluate((message) => {
+      window.dispatchEvent(new ErrorEvent('error', { message }));
+    }, diagnostic);
 
     await expect(page.getByText('페이지를 불러오는 중 문제가 발생했습니다.')).toBeVisible({
       timeout: 8000,
     });
+    await expect(page.getByText(diagnostic, { exact: false })).toBeVisible();
+    await expect(page.getByRole('link', { name: '새로고침' })).toHaveAttribute('href', page.url());
+    await expect(page.getByRole('link', { name: '외부 브라우저에서 열기' })).toHaveCount(0);
   });
+
+  for (const platform of ['Android', 'iPhone']) {
+    test(`startup recovery preserves the KakaoTalk link on ${platform}`, async ({ page }) => {
+      await page.addInitScript((device) => {
+        Object.defineProperty(navigator, 'userAgent', { value: device + ' KAKAOTALK' });
+      }, platform);
+      await page.route('**/assets/*.js', (route) => route.abort());
+      await page.goto('/?source=chat#contact', { waitUntil: 'domcontentloaded' });
+      const url = encodeURIComponent(page.url());
+      const expected =
+        platform === 'Android'
+          ? `intent://web/openExternal?url=${url}#Intent;scheme=kakaotalk;end`
+          : `kakaotalk://web/openExternal?url=${url}`;
+      await expect(page.getByRole('link', { name: '외부 브라우저에서 열기' })).toHaveAttribute(
+        'href',
+        expected,
+        { timeout: 8000 }
+      );
+    });
+  }
 
   test('a lazy chunk removed by a deploy reloads the tab once', async ({ page }) => {
     // A tab opened before a deploy asks for the old chunk hash, which nginx

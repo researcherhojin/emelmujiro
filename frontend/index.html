@@ -199,6 +199,19 @@
       </div>
     </div>
 
+    <template id="app-load-error">
+      <div style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:#fff;font-family:-apple-system,BlinkMacSystemFont,sans-serif">
+        <div style="text-align:center;padding:20px;max-width:360px">
+          <p style="font-size:16px;color:#333;margin-bottom:8px;font-weight:600">페이지를 불러오는 중 문제가 발생했습니다.</p>
+          <p style="font-size:11px;color:#555;margin-bottom:16px;word-break:break-all;text-align:left;background:#f5f5f5;padding:8px;border-radius:6px">
+            <b>Error:</b> <span data-error style="white-space:pre-line"></span><br><b>UA:</b> <span data-agent></span>
+          </p>
+          <a data-external style="display:inline-block;width:100%;padding:12px 24px;background:#FDE047;color:#333;border-radius:8px;text-decoration:none;font-size:14px;font-weight:600;margin-bottom:8px;box-sizing:border-box">외부 브라우저에서 열기</a>
+          <a data-reload style="display:inline-block;width:100%;padding:12px 24px;background:#4F46E5;color:#fff;border-radius:8px;text-decoration:none;font-size:14px;box-sizing:border-box">새로고침</a>
+        </div>
+      </div>
+    </template>
+
     <script>
       // Performance timing
       window.performanceStart = Date.now();
@@ -237,26 +250,21 @@
         var root = document.getElementById('root');
         if (!root) return;
         var href = location.href;
-        var isKakao = window.__isKakaoInApp;
-        var isAndroid = window.__isKakaoAndroid;
-        var kakaoExternal = isAndroid
-          ? 'intent://web/openExternal?url=' + encodeURIComponent(href) + '#Intent;scheme=kakaotalk;end'
-          : 'kakaotalk://web/openExternal?url=' + encodeURIComponent(href);
-        var errText = window.__errors.length
-          ? window.__errors.join('<br>')
+        var content = document.getElementById('app-load-error').content.cloneNode(true);
+        content.querySelector('[data-error]').textContent = window.__errors.length
+          ? window.__errors.join('\n')
           : '앱이 5초 내에 로드되지 않았습니다.';
-        var ua = navigator.userAgent;
-        root.innerHTML =
-          '<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:#fff;font-family:-apple-system,BlinkMacSystemFont,sans-serif">' +
-          '<div style="text-align:center;padding:20px;max-width:360px">' +
-          '<p style="font-size:16px;color:#333;margin-bottom:8px;font-weight:600">페이지를 불러오는 중 문제가 발생했습니다.</p>' +
-          '<p style="font-size:11px;color:#999;margin-bottom:16px;word-break:break-all;text-align:left;background:#f5f5f5;padding:8px;border-radius:6px">' +
-          '<b>Error:</b> ' + errText + '<br><b>UA:</b> ' + ua.substring(0, 120) + '</p>' +
-          (isKakao
-            ? '<a href="' + kakaoExternal + '" style="display:inline-block;width:100%;padding:12px 24px;background:#FDE047;color:#333;border-radius:8px;text-decoration:none;font-size:14px;font-weight:600;margin-bottom:8px;box-sizing:border-box">외부 브라우저에서 열기</a>'
-            : '') +
-          '<a href="' + href + '" style="display:inline-block;width:100%;padding:12px 24px;background:#4F46E5;color:#fff;border-radius:8px;text-decoration:none;font-size:14px;box-sizing:border-box">새로고침</a>' +
-          '</div></div>';
+        content.querySelector('[data-agent]').textContent = navigator.userAgent.substring(0, 120);
+        content.querySelector('[data-reload]').href = href;
+        var external = content.querySelector('[data-external]');
+        if (window.__isKakaoInApp) {
+          external.href = window.__isKakaoAndroid
+            ? 'intent://web/openExternal?url=' + encodeURIComponent(href) + '#Intent;scheme=kakaotalk;end'
+            : 'kakaotalk://web/openExternal?url=' + encodeURIComponent(href);
+        } else {
+          external.remove();
+        }
+        root.replaceChildren(content);
       }, 5000);
     </script>
     <script type="module" src="/src/main.tsx"></script>
