@@ -8,7 +8,7 @@ Fork → clone → follow [README — Getting Started](README.md#getting-started
 
 ## Where the rules live
 
-**[CLAUDE.md](CLAUDE.md) is the single source of truth** for operational rules — architecture invariants, CI constraints, gotchas — with domain rules in [`.claude/rules/`](.claude/rules/). Start with its `Quick Orientation` block. This file is only the contributor checklist; the "why" behind each item lives there.
+**[CLAUDE.md](CLAUDE.md) is the single source of truth** for operational rules — architecture invariants, CI constraints, gotchas — with domain rules in [`.claude/rules/`](.claude/rules/) and the shared agent entry point in [AGENTS.md](AGENTS.md) (imported by `CLAUDE.md`). Start with its `Quick Orientation` block. This file is only the contributor checklist; the "why" behind each item lives there.
 
 ## Workflow checklist
 

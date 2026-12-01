@@ -8,6 +8,8 @@ Retiring the release number is not a statement about API compatibility. `backend
 
 ## Merged since [1.0.0]
 
+- docs(repo): align `CLAUDE.md` and `CONTRIBUTING.md` with the `@AGENTS.md` import and remove the remaining `#deployment-checks` fragment from Gotcha #17 in `CLAUDE.md`.
+
 - docs(agents): import `AGENTS.md` from `CLAUDE.md` so Claude Code loads the shared repository guidance, and make evidence, deployment SHA, and documentation-source expectations explicit in `AGENTS.md`.
 
 - docs(repo): correct the Umami lockfile and deployment verification steps, record when Dependabot resolved the alerts from #855, and align route, local E2E and commit instructions with CI.
