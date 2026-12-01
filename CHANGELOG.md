@@ -8,6 +8,8 @@ Retiring the release number is not a statement about API compatibility. `backend
 
 ## Merged since [1.0.0]
 
+- test(seo): verify homepage schemas in the raw response and the mounted application, and target service cards explicitly in modal gesture checks.
+
 - deps(frontend): update the ESLint dependency `cross-spawn` to 7.1.2 and the Lighthouse dependency `glob` to 14.0.7 to address GHSA-ghv9-86vm-4v8m and GHSA-qxr8-q827-836c.
 - fix(frontend): render startup diagnostics as plain text and assign recovery links through the DOM when the application fails to load.
 - fix(site): serve current public article previews, align page schemas and English contact copy, improve loading contrast and use Pretendard dynamic subsets.

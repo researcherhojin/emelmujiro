@@ -81,7 +81,7 @@ test.describe('Homepage', () => {
   test('service modal navigates by horizontal scroll', async ({ page, isMobile }) => {
     test.skip(!!isMobile, 'Wheel is the desktop affordance; touch devices swipe instead');
 
-    await page.getByRole('button', { name: /AI 교육 & 강의/ }).click();
+    await page.locator('#services').getByRole('button', { name: /AI 교육 & 강의/ }).click();
 
     const panel = page.getByTestId('service-modal-panel');
     await expect(panel).toContainText('AI 교육 & 강의');
@@ -100,7 +100,7 @@ test.describe('Homepage', () => {
   test('service modal navigates by swipe on touch devices', async ({ page, isMobile }) => {
     test.skip(!isMobile, 'Touch events require a touch-enabled context');
 
-    await page.getByRole('button', { name: /AI 교육 & 강의/ }).click();
+    await page.locator('#services').getByRole('button', { name: /AI 교육 & 강의/ }).click();
 
     const panel = page.getByTestId('service-modal-panel');
     await expect(panel).toContainText('AI 교육 & 강의');

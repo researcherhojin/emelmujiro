@@ -56,11 +56,31 @@ test.describe('SEO', () => {
     await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /.+/);
   });
 
-  test('homepage has structured data', async ({ page }) => {
-    await page.goto('/');
-    const jsonLd = page.locator('script[type="application/ld+json"]');
-    const count = await jsonLd.count();
-    expect(count).toBeGreaterThan(0);
+  test('homepage exposes its organization and website before and after React mounts', async ({
+    page,
+  }) => {
+    const response = await page.goto('/');
+    expect(response?.status()).toBe(200);
+    const html = await response!.text();
+    const selector = 'script[type="application/ld+json"]';
+    const rawTypes = await page.evaluate(
+      ({ html, selector }) =>
+        Array.from(new DOMParser().parseFromString(html, 'text/html').querySelectorAll(selector))
+          .map((script) => JSON.parse(script.textContent || '{}')['@type'])
+          .sort(),
+      { html, selector }
+    );
+    expect(rawTypes).toEqual(['LocalBusiness', 'Organization', 'Service', 'WebSite']);
+    await page.waitForFunction(() => window.__appLoaded === true);
+    await expect
+      .poll(() =>
+        page
+          .locator(selector)
+          .evaluateAll((scripts) =>
+            scripts.map((script) => JSON.parse(script.textContent || '{}')['@type']).sort()
+          )
+      )
+      .toEqual(rawTypes);
   });
 
   test('html lang attribute is set', async ({ page }) => {
