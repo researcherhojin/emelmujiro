@@ -29,7 +29,6 @@ jobs:
     steps:
       - name: Verify private operations summary
         id: verify
-        continue-on-error: true
         env:
           DEPLOY_SECRET: ${{ secrets.MAC_MINI_DEPLOY_SECRET }}
           EXERCISE_ALERT: ${{ inputs.exercise_alert }}
@@ -52,7 +51,7 @@ jobs:
           print('Fresh dependency, running-image, backup-restore and independent-copy checks passed')
           PY
       - name: Notify failure or recovery without publishing diagnostics
-        if: always()
+        if: ${{ !cancelled() }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
@@ -74,7 +73,7 @@ jobs:
                 gh issue comment "$number" --repo "$REPO" --body-file /tmp/notice.md
               done
             fi
-            exit 1
+            exit 0
           fi
           for number in $OPEN; do
             gh issue close "$number" --repo "$REPO" --comment "Fresh checks passed again. $RUN_URL"

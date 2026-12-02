@@ -511,6 +511,11 @@ function readState(file: string): TriageState | null {
   }
 }
 
+export function triageExecutable(override: string | undefined, home = os.homedir()): string {
+  const native = path.join(home, '.local/bin/claude');
+  return override ?? (fs.existsSync(native) ? native : 'claude');
+}
+
 function main(): void {
   const reportDir = process.env.TRIAGE_REPORT_DIR ?? SECURITY_REPORT_ROOT;
   const triageDir = path.join(SECURITY_REPORT_ROOT, 'triage');
@@ -518,7 +523,7 @@ function main(): void {
   const runs = path.join(os.homedir(), '.local/state/emelmujiro-triage/runs');
   const secrets = path.join(os.homedir(), '.config/emelmujiro-triage');
   const clone = process.env.TRIAGE_CLONE ?? path.join(os.homedir(), 'workspace/emelmujiro-triage');
-  const claude = process.env.TRIAGE_CLAUDE ?? path.join(os.homedir(), '.local/bin/claude');
+  const claude = triageExecutable(process.env.TRIAGE_CLAUDE);
   ensurePrivateDir(triageDir);
   const stateFile = path.join(triageDir, 'state.json');
 
@@ -587,7 +592,7 @@ function main(): void {
         }
       );
       fs.closeSync(output);
-      state.exitCode = result.status;
+      state.exitCode = result.status ?? -1;
       writePrivateAtomic(stateFile, `${stateFile}.tmp`, JSON.stringify(state));
       const publication: Publication =
         result.status === 0
@@ -597,7 +602,7 @@ function main(): void {
         mode: 0o600,
       });
       console.log(
-        `Triage finished: exit ${result.status ?? result.signal}, ` +
+        `Triage finished: exit ${result.error?.message ?? result.signal ?? state.exitCode}, ` +
           (publication.publish
             ? `draft PR from ${publication.branch}`
             : `no PR (${publication.reason})`)

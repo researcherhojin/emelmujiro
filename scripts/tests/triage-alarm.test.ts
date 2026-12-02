@@ -12,6 +12,7 @@ import {
   onlyPinChanged,
   claudeArgs,
   claudeEnv,
+  triageExecutable,
   decide,
   publish,
   triageSettings,
@@ -446,4 +447,15 @@ test('publish takes a pin move and refuses a new, linked or chmod-ed pin file', 
     attempt((r) => fs.rmSync(path.join(r.clone, verify))),
     beyond(verify)
   );
+});
+
+test('triage respects the override, native install and restricted PATH in that order', (t) => {
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'triage-home-'));
+  t.after(() => fs.rmSync(home, { recursive: true, force: true }));
+  assert.equal(triageExecutable(undefined, home), 'claude');
+  const native = path.join(home, '.local/bin/claude');
+  fs.mkdirSync(path.dirname(native), { recursive: true });
+  fs.writeFileSync(native, '', { mode: 0o700 });
+  assert.equal(triageExecutable(undefined, home), native);
+  assert.equal(triageExecutable('/custom/claude', home), '/custom/claude');
 });
