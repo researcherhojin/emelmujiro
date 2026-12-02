@@ -66,7 +66,7 @@ git clone https://github.com/researcherhojin/emelmujiro.git
 cd emelmujiro
 ```
 
-On macOS, `make setup-dev-machine` installs dependencies, creates local environment files and applies migrations. Then run `make verify-setup` and `npm run dev`.
+On macOS, run `make setup-dev-machine` to install dependencies, prepare local environment files, apply migrations and run the setup checks. Start the frontend and API with `npm run dev`. To repeat the checks later, run `make verify-setup`.
 
 For a manual setup, create `backend/.env` from `backend/.env.example`, set a local `SECRET_KEY` and `DEBUG=True`, and leave `DATABASE_URL` empty to use SQLite. Then run the commands below. [Django deployment checklist](https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/#secret-key)
 
@@ -89,19 +89,18 @@ For a Compose stack, create the root `.env` from `.env.example` and replace the 
 
 ### Useful Commands
 
-Run from the repo root unless noted otherwise.
+Run these commands from the repository root.
 
-```bash
-make test                  # Vitest and Django tests
-make test-ci               # Vitest and Django tests with coverage
-make lint                  # ESLint, Black check, and Flake8
-make lint-fix              # ESLint fixes and Black formatting
-make update-test-counts    # Regenerate README test counts locally (CI auto-syncs on main)
-make health                # Check Compose health, resources, endpoints and recent errors
-npm run security:dependencies  # Audit npm dependencies and scan all four lock files
-
-# From frontend/: npm run validate (lint + type-check + coverage) and npm run test:e2e (Playwright).
-```
+| Task                                                         | Command                                 |
+| ------------------------------------------------------------ | --------------------------------------- |
+| Run frontend and backend unit tests                          | `make test`                             |
+| Collect unit test coverage                                   | `make test-ci`                          |
+| Check source style or apply fixes                            | `make lint` or `make lint-fix`          |
+| Run frontend lint, type checks and coverage                  | `npm run validate --workspace=frontend` |
+| Run browser tests                                            | `npm run test:e2e --workspace=frontend` |
+| Update and stage the README test counts                      | `make update-test-counts`               |
+| Check Compose health, resources, endpoints and recent errors | `make health`                           |
+| Audit npm dependencies and scan all four lock files          | `npm run security:dependencies`         |
 
 For Mobile Chrome, Mobile Safari, and optional Brave emulation, see the [mobile browser checks](CONTRIBUTING.md#mobile-browser-checks).
 

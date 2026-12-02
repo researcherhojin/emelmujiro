@@ -4,7 +4,7 @@ Thanks for your interest. This is a small monorepo — keep changes surgical.
 
 ## Setup
 
-Fork → clone → follow [README — Getting Started](README.md#getting-started) (`make install`, first-time `migrate`, `npm run dev`). On a fresh macOS box, `make setup-dev-machine` automates the bootstrap; `make verify-setup` is a re-runnable health check.
+Follow [Getting Started](README.md#getting-started) for prerequisites, environment files and the first migration. Run contributor checks from the repository root unless a section specifies another directory.
 
 ## Workflow checklist
 
@@ -27,7 +27,7 @@ Fork → clone → follow [README — Getting Started](README.md#getting-started
 
 See the [README commands](README.md#useful-commands). Use `DATABASE_URL=""` for the default Django suite so it runs against SQLite. PostgreSQL-specific verification uses an isolated test database.
 
-- **Coverage** aims for 100 %; [`codecov.yml`](codecov.yml) fails below 99 % per project and 87 % on the patch.
+- **Coverage.** Frontend and backend each target 100% coverage with a one-percentage-point tolerance. Changed lines target 90% with a three-point tolerance. [Codecov configuration](codecov.yml)
 - **Backend test output is noisy on purpose** — negative-path tests log errors. Trust `Ran N tests` + `OK` and exit code 0.
 - **Sitemap generation**: run `node --test frontend/scripts/test-generate-sitemap.ts` from the root. API errors or incomplete pagination must abort generation without replacing the existing sitemap.
 - **Security configuration changes**: run `npm run security:dependencies` (and `npm run security:images` on a Docker host running the images) and record the scanner results.

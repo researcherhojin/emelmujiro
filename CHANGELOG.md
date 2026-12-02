@@ -8,6 +8,8 @@ Retiring the release number is not a statement about API compatibility. `backend
 
 ## Merged since [1.0.0]
 
+- **Contributor documentation.** Clarified which checks the macOS setup runs, listed workspace commands from the repository root, documented coverage tolerances and moved Umami build instructions ahead of dependency patch notes.
+
 - **Service inquiries.** The contact page retains the chosen service across reloads and language changes and uses it as the email subject. Both languages offer an email link above the form and a dialable phone number in the contact details. Closing service details restores keyboard focus to the opener and handles Escape once.
 - **Insights browsing.** Search and category filters apply before pagination. Page changes retain the query and language, and failed requests preserve the current results. Late responses cannot replace a newer list or post. The clear button restores search focus, the active category is announced, and malformed search history entries are ignored.
 - **Comments.** Readers can retry failed loads without losing existing comments. Draft replies stay with their threads during edits and submissions, and posting works when browser storage is unavailable. The API accepts likes on visible replies and limits new replies to one level.
