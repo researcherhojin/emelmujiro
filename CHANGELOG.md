@@ -8,6 +8,8 @@ Retiring the release number is not a statement about API compatibility. `backend
 
 ## Merged since [1.0.0]
 
+- fix(security): locate the triage executable on the restricted system path and log process launch errors.
+
 - fix(security): retry scheduled checks during maintenance lock contention and attribute watchdog failures to the verification step.
 
 - test(frontend): measure the app entry point and cover startup, stale blog responses, pagination and keyboard focus without V8 ignore directives.
