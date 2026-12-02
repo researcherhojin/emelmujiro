@@ -50,6 +50,8 @@ Keep the summary and Trivy reports in `backend/logs/security/` (gitignored).
 
 ## Dependency patch notes
 
+The builder locks Terser to 5.51.3 to address source map disclosure during minification. The runtime lock contains no Terser dependency. [Terser advisory](https://github.com/advisories/GHSA-6jpm-p5cq-9q44) · [Patch PR](https://github.com/researcherhojin/emelmujiro/pull/859)
+
 The builder uses Next 16.4.6, sharp 0.35.5 and shell-quote 1.11.0.
 Build dependency fixes also cover MCP server and client 2.3.0, brace-expansion
 1.1.21, 2.1.7 and 5.0.12, fast-uri 3.1.9, source-map-js 1.2.2,

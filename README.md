@@ -131,6 +131,8 @@ The dependency audit includes development dependencies. Run `npm run security:se
    curl -fsS https://api.emelmujiro.com/api/health/
    ```
 
+   If the webhook returns HTTP 409, another deployment holds the lock. Check the target commit’s CI jobs and the two health responses above before retrying. A workflow can finish successfully even if its deploy job fails. [Main workflow](.github/workflows/main-ci-cd.yml)
+
 4. **After deploying article preview changes, check a published article.** Open a post from `/insights` and inspect its page source. The title, `og:title` and canonical URL should agree with the rendered page. For a current English translation, repeat on the English URL. If the translation is missing or stale, the English page should point to the Korean canonical.
 
 5. **After an analytics database upgrade, verify PostgreSQL separately.** Check the running server version and follow the release's instructions for any affected indexes. [Umami database verification](docker/umami/README.md#database-verification)
