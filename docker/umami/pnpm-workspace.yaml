@@ -53,3 +53,5 @@ overrides:
   "zod@>=4.0.0 <4.6.6": 4.6.7
   # GHSA-7589-6fvf-x4pw: @prisma/config 7.10.x pins effect 3.20.0 exactly.
   "effect@<3.22.1": 3.22.1
+  # GHSA-6jpm-p5cq-9q44 (CVE-2026-140012): terser sourcesContent leak, fixed in 5.51.3.
+  "terser@>=5.0.0 <5.51.3": 5.51.3

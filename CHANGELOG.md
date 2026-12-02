@@ -8,6 +8,8 @@ Retiring the release number is not a statement about API compatibility. `backend
 
 ## Merged since [1.0.0]
 
+- fix(security): rebuild Umami as `3.4.0-security-9` with terser 5.51.3 in the build lock. [terser advisory](https://github.com/advisories/GHSA-6jpm-p5cq-9q44)
+
 - fix(ci): check out the event’s pull request head for commit and changelog checks after a delayed run.
 
 - fix(security): locate the triage executable on the restricted system path and log process launch errors.
