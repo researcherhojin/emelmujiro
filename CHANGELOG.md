@@ -8,6 +8,14 @@ Retiring the release number is not a statement about API compatibility. `backend
 
 ## Merged since [1.0.0]
 
+- **Service inquiries.** The contact page retains the chosen service across reloads and language changes and uses it as the email subject. Both languages offer an email link above the form and a dialable phone number in the contact details. Closing service details restores keyboard focus to the opener and handles Escape once.
+- **Insights browsing.** Search and category filters apply before pagination. Page changes retain the query and language, and failed requests preserve the current results. Late responses cannot replace a newer list or post. The clear button restores search focus, the active category is announced, and malformed search history entries are ignored.
+- **Comments.** Readers can retry failed loads without losing existing comments. Draft replies stay with their threads during edits and submissions, and posting works when browser storage is unavailable. The API accepts likes on visible replies and limits new replies to one level.
+- **Editing.** Switching to preview preserves the editor and supports plain-text articles. Failed loads offer a retry, and a successful save stays locked until navigation completes.
+- **Administration.** The API validates contact status and notes together before recording processing details. Admin lists show dates and times in the configured local timezone.
+- **Navigation and styling.** Footer home links retain the current language. Editor, card, navigation, filter and notification dimensions use the Tailwind spacing scale.
+- **Dependencies.** Updated to [Django 6.1.4](https://docs.djangoproject.com/en/6.1/releases/6.1.4/), Vite 8.4.1, DOMPurify 3.5.1, i18next 27.2.10 and lucide-react 1.86.0. Tooling updates include globals 17.15.0, ESLint 10.16.0, the Vite React plugin 6.3.1, Lighthouse CI 0.16.1 and Playwright 1.65.2.
+
 - fix(security): resolve Dependabot alerts #23–#27 and the `ws` high advisory by raising root `minimatch` to `11.0.10`, updating `ws` to a patched `8.x` release, and rebuilding `docker/umami/pnpm-lock.yaml` with `minimatch` `11.0.9` and `tar` `8.0.4`.
 - chore(repo): gitignore and untrack local agent and internal operational docs (`CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `.claude/`, `docs/intents/`), extract frontend contact and business identity fields into `VITE_*` environment variables with `.env.local` / `.env.production.local` loading, and remove dead internal links from public docs.
 

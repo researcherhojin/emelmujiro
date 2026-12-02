@@ -22,18 +22,18 @@ AI education, consulting & development — React 19 + Django 6 monorepo, self-ho
 **Frontend**<br/>
 ![React](https://img.shields.io/badge/React-19.3.1-61DAFB?logo=react&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-6.0.3-3178C6?logo=typescript&logoColor=white)
-![Vite](https://img.shields.io/badge/Vite-8.4.0-646CFF?logo=vite&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-8.4.1-646CFF?logo=vite&logoColor=white)
 ![React Router](https://img.shields.io/badge/React_Router-8.5.3-CA4245?logo=reactrouter&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4.3.5-06B6D4?logo=tailwindcss&logoColor=white)
 ![Tailwind Typography](https://img.shields.io/badge/Typography-0.5.20-06B6D4?logo=tailwindcss&logoColor=white)
-![i18next](https://img.shields.io/badge/i18next-27.2.9-26A69A?logo=i18next&logoColor=white)
+![i18next](https://img.shields.io/badge/i18next-27.2.10-26A69A?logo=i18next&logoColor=white)
 ![react-i18next](https://img.shields.io/badge/React_i18next-18.0.3-26A69A?logo=i18next&logoColor=white)
 ![Axios](https://img.shields.io/badge/Axios-1.21.1-5A29E4?logo=axios&logoColor=white)
 ![TipTap](https://img.shields.io/badge/TipTap-3.35.1-1a1a2e)
-![DOMPurify](https://img.shields.io/badge/DOMPurify-3.4.18-4B32C3)
+![DOMPurify](https://img.shields.io/badge/DOMPurify-3.5.1-4B32C3)
 
 **Backend**<br/>
-![Django](https://img.shields.io/badge/Django-6.1.3-092E20?logo=django&logoColor=white)
+![Django](https://img.shields.io/badge/Django-6.1.4-092E20?logo=django&logoColor=white)
 ![DRF](https://img.shields.io/badge/DRF-3.18.3-A30000)
 ![SimpleJWT](https://img.shields.io/badge/SimpleJWT-5.5.1-000000?logo=jsonwebtokens&logoColor=white)
 ![Gunicorn](https://img.shields.io/badge/Gunicorn-27.0.1-499848?logo=gunicorn&logoColor=white)
@@ -42,7 +42,7 @@ AI education, consulting & development — React 19 + Django 6 monorepo, self-ho
 **Testing**<br/>
 ![Vitest](https://img.shields.io/badge/Vitest-5.1.2-6E9F18?logo=vitest&logoColor=white)
 ![Testing Library](https://img.shields.io/badge/Testing_Library-16.3.3-E33332?logo=testinglibrary&logoColor=white)
-![Playwright](https://img.shields.io/badge/Playwright-1.65.1-2EAD33?logo=playwright&logoColor=white)
+![Playwright](https://img.shields.io/badge/Playwright-1.65.2-2EAD33?logo=playwright&logoColor=white)
 ![Lighthouse](https://img.shields.io/badge/Lighthouse_CI-Desktop-F44B21?logo=lighthouse&logoColor=white)
 
 **Infra**<br/>
@@ -151,16 +151,17 @@ The dependency audit includes development dependencies. Run `npm run security:se
 
 ## Key features
 
-- **Bilingual routes.** Korean pages use the default URLs. English pages use `/en`.
+- **Bilingual routes.** Korean pages use the default URLs. English pages use `/en`. Switching languages preserves the query string and page fragment.
+- **Service inquiries.** Choose a service on the homepage or in the footer to carry its name into the contact page and email subject. Visitors can also open the inquiry form or call the listed number.
 - **Teaching history.** Browse 47 entries from 2022–2026 and filter by four organization types.
-- **Insights.** Rich-text posts support images, likes, and threaded comments. English pages show current translations and fall back to Korean.
+- **Insights.** Search and category filters apply across result pages. Readers can like posts, comment and reply to top-level comments. Authors can preview rich-text posts with images. English pages show current translations and fall back to Korean.
 - **Authentication.** HttpOnly JWT cookies, CSRF protection, and token revocation after password changes. [Authentication tests](CONTRIBUTING.md#testing)
 - **Testimonials.** Two scrolling rows feature enterprise and 고용노동부 K-디지털 reviews.
 - **Monitoring and error recovery.** Self-hosted Umami analytics and scheduled Docker health checks. React shows a localized retry screen after rendering errors.
 - **SEO and performance.** The build prerenders 10 static routes. Published articles supply sharing metadata from the current public record on each HTML request. The multilingual sitemap updates at build time. CI checks bundle size and runs Lighthouse.
 - **Security.** The app sanitizes blog HTML and validates uploads. Scheduled checks audit dependencies and running images. The backup producer checks SQLite, media and an isolated analytics restore. The offsite pull checks the decrypted inventory, file hashes and SQLite integrity before recording a receipt.
 - **Privacy policy.** Korean and English pages cover collection, retention, and user rights at `/privacy` and `/en/privacy`.
-- **Tests.** Vitest (1286 tests), Django unittest (458 tests), Node sitemap regression tests (12 tests), and Playwright E2E (5 default profiles). PR CI runs Chromium. The Firefox compatibility workflow runs on demand on Ubuntu. [Local browser checks](CONTRIBUTING.md#mobile-browser-checks)
+- **Tests.** Vitest (1309 tests), Django unittest (463 tests), Node sitemap regression tests (12 tests), and Playwright E2E (5 default profiles). PR CI runs Chromium. The Firefox compatibility workflow runs on demand on Ubuntu. [Local browser checks](CONTRIBUTING.md#mobile-browser-checks)
 - **CI/CD.** GitHub Actions checks pull requests, deploys verified `main` commits, and monitors deployment drift.
 
 ## Documentation

@@ -6,10 +6,6 @@ Thanks for your interest. This is a small monorepo — keep changes surgical.
 
 Fork → clone → follow [README — Getting Started](README.md#getting-started) (`make install`, first-time `migrate`, `npm run dev`). On a fresh macOS box, `make setup-dev-machine` automates the bootstrap; `make verify-setup` is a re-runnable health check.
 
-## Where the rules live
-
-This file and [README.md](README.md) document the public contributor workflow, testing commands, and repository conventions. Agent configurations and internal operational notes (`CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `.claude/`, `docs/intents/`, `.private/`) are gitignored and stay local-only.
-
 ## Workflow checklist
 
 1. **Branch**: `feature/<name>` or `fix/<description>`, targeting `main`.
@@ -60,10 +56,11 @@ In `frontend/`, run `npx playwright install chromium firefox` and `npx playwrigh
 
 ### Mobile browser checks
 
-Install Chromium and WebKit from `frontend/` before running the mobile checks.
+From `frontend/`, install the browser versions required by the lockfile. Run the contact suite for changes to service selection, language switching, or inquiry links.
 
 ```bash
 npx playwright install chromium webkit
+npm run test:e2e -- contact.spec.ts --project chromium --project "Mobile Chrome"
 npm run test:e2e -- --project "Mobile Chrome" --project "Mobile Safari"
 PLAYWRIGHT_BRAVE_EXECUTABLE="/path/to/Brave Browser" npm run test:e2e -- --project "Mobile Brave"
 ```
