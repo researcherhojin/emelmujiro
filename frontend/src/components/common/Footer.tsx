@@ -24,19 +24,13 @@ const Footer: React.FC = memo(() => {
   const currentYear = new Date().getFullYear();
 
   const allServices = getServices();
-  const serviceKeys = serviceLinks.map((s) => s.key) as string[];
-  const serviceList = serviceKeys.map((key) => allServices[key]);
+  const serviceList = serviceLinks.map(({ key }) => allServices[key]);
 
-  const handleServiceClick = useCallback(
-    (serviceKey: string) => {
-      trackServiceOpen(serviceKey, 'footer');
-      const index = serviceKeys.indexOf(serviceKey);
-      /* v8 ignore next -- defensive: indexOf always >= 0 for valid serviceKeys */
-      setSelectedServiceIndex(index >= 0 ? index : 0);
-      setIsServiceModalOpen(true);
-    },
-    [serviceKeys]
-  );
+  const handleServiceClick = useCallback((index: number) => {
+    trackServiceOpen(serviceLinks[index].key, 'footer');
+    setSelectedServiceIndex(index);
+    setIsServiceModalOpen(true);
+  }, []);
 
   const handleModalClose = useCallback(() => {
     setIsServiceModalOpen(false);
@@ -70,9 +64,9 @@ const Footer: React.FC = memo(() => {
                 {t('footer.services')}
               </h3>
               <ul className="space-y-3">
-                {serviceLinks.map(({ key, titleKey }) => (
+                {serviceLinks.map(({ key, titleKey }, index) => (
                   <li key={key}>
-                    <button onClick={() => handleServiceClick(key)} className={footerLinkStyle}>
+                    <button onClick={() => handleServiceClick(index)} className={footerLinkStyle}>
                       {t(titleKey)}
                     </button>
                   </li>

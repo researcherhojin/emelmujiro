@@ -207,6 +207,26 @@ describe('ServiceModal', () => {
     expect(opener).toHaveFocus();
   });
 
+  it('does not restore focus to an opener removed while the modal is open', () => {
+    const opener = document.createElement('button');
+    document.body.append(opener);
+    opener.focus();
+    const { unmount } = render(
+      <ServiceModal
+        isOpen
+        services={multiServices}
+        currentIndex={0}
+        onNavigate={onNavigate}
+        onClose={onClose}
+        onContactClick={onContactClick}
+      />
+    );
+    opener.remove();
+    const focus = vi.spyOn(opener, 'focus');
+    unmount();
+    expect(focus).not.toHaveBeenCalled();
+  });
+
   it('uses a native button for keyboard activation of the overlay', () => {
     render(
       <ServiceModal
@@ -318,6 +338,40 @@ describe('ServiceModal', () => {
     expect(onNavigate).not.toHaveBeenCalled();
   });
 
+  it('keeps the last service selected on ArrowRight', () => {
+    render(
+      <ServiceModal
+        isOpen
+        services={multiServices}
+        currentIndex={multiServices.length - 1}
+        onNavigate={onNavigate}
+        onClose={onClose}
+        onContactClick={onContactClick}
+      />
+    );
+    fireEvent.keyDown(document, { key: 'ArrowRight' });
+    expect(onNavigate).not.toHaveBeenCalled();
+    expect(screen.getByRole('dialog')).toHaveAccessibleName(mockService2.title);
+  });
+
+  it('leaves intermediate Tab presses to the browser in both directions', () => {
+    render(
+      <ServiceModal
+        isOpen
+        services={multiServices}
+        currentIndex={0}
+        onNavigate={onNavigate}
+        onClose={onClose}
+        onContactClick={onContactClick}
+      />
+    );
+    const button = screen.getByLabelText('accessibility.closeModal');
+    button.focus();
+    expect(fireEvent.keyDown(button, { key: 'Tab' })).toBe(true);
+    expect(fireEvent.keyDown(button, { key: 'Tab', shiftKey: true })).toBe(true);
+    expect(button).toHaveFocus();
+  });
+
   it('traps focus — Tab on last element wraps to first', () => {
     render(
       <ServiceModal
@@ -336,7 +390,8 @@ describe('ServiceModal', () => {
 
     lastButton.focus();
     expect(document.activeElement).toBe(lastButton);
-    fireEvent.keyDown(dialog, { key: 'Tab' });
+    expect(fireEvent.keyDown(dialog, { key: 'Tab' })).toBe(false);
+    expect(buttons[0]).toHaveFocus();
   });
 
   it('traps focus — Shift+Tab on first element wraps to last', () => {
@@ -359,7 +414,8 @@ describe('ServiceModal', () => {
 
     firstEl.focus();
     expect(document.activeElement).toBe(firstEl);
-    fireEvent.keyDown(dialog, { key: 'Tab', shiftKey: true });
+    expect(fireEvent.keyDown(dialog, { key: 'Tab', shiftKey: true })).toBe(false);
+    expect(focusable[focusable.length - 1]).toHaveFocus();
   });
 
   it('renders main services heading', () => {

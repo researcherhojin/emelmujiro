@@ -341,6 +341,15 @@ describe('BlogListPage', () => {
       expect(screen.getByText('blog.allCategories')).toBeInTheDocument();
     });
 
+    it('reloads page one when the active category is selected again', async () => {
+      renderPage();
+      const category = await screen.findByText('AI');
+      fireEvent.click(category);
+      mockFetchPosts.mockClear();
+      fireEvent.click(category);
+      expect(mockFetchPosts.mock.calls).toEqual([[1, 'ai']]);
+    });
+
     it('requests category pages even when the current list contains no matches', async () => {
       mockBlogContext.posts = makePosts(1, 'ml');
       mockBlogContext.totalPages = 2;

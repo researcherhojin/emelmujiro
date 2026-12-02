@@ -28,3 +28,19 @@ describe('constants', () => {
     });
   });
 });
+
+it.each([
+  ['CONTACT_EMAIL', 'contact@emelmujiro.com'],
+  ['CONTACT_PHONE', '010-0000-0000'],
+  ['CONTACT_PHONE_INTL', '+82 10-0000-0000'],
+  ['REPRESENTATIVE_NAME_KO', '에멜무지로 대표'],
+  ['REPRESENTATIVE_NAME_EN', 'Emelmujiro CEO'],
+  ['BUSINESS_NUMBER', '000-00-00000'],
+] as const)('uses the configured %s and falls back for an empty value', async (name, fallback) => {
+  vi.stubEnv(`VITE_${name}`, 'configured');
+  vi.resetModules();
+  expect((await import('../constants'))[name]).toBe('configured');
+  vi.stubEnv(`VITE_${name}`, '');
+  vi.resetModules();
+  expect((await import('../constants'))[name]).toBe(fallback);
+});

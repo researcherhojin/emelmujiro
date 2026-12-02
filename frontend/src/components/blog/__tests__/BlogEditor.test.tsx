@@ -110,6 +110,69 @@ describe('BlogEditor Component', () => {
     vi.clearAllMocks();
   });
 
+  it.each(['success', 'failure'])(
+    'ignores late load %s after selecting another article',
+    async (outcome) => {
+      let finish!: () => void;
+      mockParams = { id: 'first' };
+      mockGetBlogPost.mockImplementationOnce(
+        () =>
+          new Promise((resolve, reject) => {
+            finish = () =>
+              outcome === 'success'
+                ? resolve({ data: { title: 'Old article' } })
+                : reject(new Error('Old load failed'));
+          })
+      );
+      const view = renderEditor();
+      mockParams = { id: 'second' };
+      mockGetBlogPost.mockResolvedValueOnce({ data: { title: 'Current article' } });
+      view.rerender(
+        <MemoryRouter>
+          <BlogEditor />
+        </MemoryRouter>
+      );
+      await screen.findByDisplayValue('Current article');
+      await act(async () => finish());
+      expect(screen.getByDisplayValue('Current article')).toBeVisible();
+      expect(screen.queryByText('blogEditor.retry')).not.toBeInTheDocument();
+    }
+  );
+
+  it.each(['success', 'failure'])('ignores save %s after leaving the editor', async (outcome) => {
+    vi.useFakeTimers();
+    try {
+      let finish!: () => void;
+      mockCreateBlogPost.mockImplementationOnce(
+        () =>
+          new Promise((resolve, reject) => {
+            finish = () => (outcome === 'success' ? resolve({}) : reject(new Error('Save failed')));
+          })
+      );
+      const view = renderEditor();
+      fireEvent.change(screen.getByPlaceholderText('Enter title...'), {
+        target: { value: 'Draft' },
+      });
+      act(() => mockEditorOnChange!('<p>Body</p>', 'Body'));
+      fireEvent.click(screen.getByRole('button', { name: /save/i }));
+      expect(mockCreateBlogPost).toHaveBeenCalledTimes(1);
+      view.unmount();
+      await act(async () => finish());
+      await vi.advanceTimersByTimeAsync(1000);
+      expect(mockNavigate).not.toHaveBeenCalled();
+      expect((await import('../../../utils/logger')).default.error).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('renders rich text in preview', () => {
+    renderEditor();
+    act(() => mockEditorOnChange!('<p><strong>Emphasis</strong></p>', 'Emphasis'));
+    fireEvent.click(screen.getByText('blogEditor.preview'));
+    expect(screen.getByText('Emphasis', { selector: 'strong' })).toBeVisible();
+  });
+
   describe('Auth Gate', () => {
     it('shows admin required message when not authenticated', () => {
       mockAuthUser = null;
