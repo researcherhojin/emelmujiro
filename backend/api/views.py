@@ -17,9 +17,9 @@ from django.core.validators import validate_email
 from django.db.models import Count, F, Q
 from django.http import Http404, HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, render
+from django.utils import timezone
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_safe
-from django.utils import timezone
 from rest_framework import mixins, status, viewsets
 from rest_framework.decorators import action, api_view, throttle_classes
 from rest_framework.exceptions import ValidationError
@@ -307,7 +307,10 @@ class BlogCommentViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         post = self.get_post()
-        return BlogComment.objects.filter(post=post, parent__isnull=True).prefetch_related(
+        comments = BlogComment.objects.filter(post=post)
+        if self.action == "like":
+            return comments.filter(Q(parent__isnull=True) | Q(parent__post=post, parent__parent__isnull=True))
+        return comments.filter(parent__isnull=True).prefetch_related(
             "replies", "comment_likes", "replies__comment_likes"
         )
 
@@ -324,6 +327,8 @@ class BlogCommentViewSet(viewsets.ModelViewSet):
         parent = serializer.validated_data.get("parent")
         if parent and parent.post_id != post.pk:
             raise ValidationError({"parent": "Reply must belong to the same post."})
+        if parent and parent.parent_id is not None:
+            raise ValidationError({"parent": "Replies must target a top-level comment."})
         ip_address = get_client_ip(self.request)
 
         # Spam keyword check

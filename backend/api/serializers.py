@@ -63,7 +63,7 @@ class ProfileUpdateSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = User
-        fields = ["first_name", "last_name", "email"]
+        fields: ClassVar[list[str]] = ["first_name", "last_name", "email"]
 
     def validate_email(self, value):
         if User.objects.filter(email__iexact=value).exclude(pk=self.instance.pk).exists():
@@ -318,6 +318,11 @@ class NotificationSerializer(serializers.ModelSerializer):
             "url",
             "created_at",
         ]
+
+
+class AdminContactUpdateSerializer(serializers.Serializer):
+    is_processed = serializers.BooleanField(required=False)
+    notes = serializers.CharField(required=False, allow_blank=True, trim_whitespace=False)
 
 
 class ContactSerializer(serializers.ModelSerializer):

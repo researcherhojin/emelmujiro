@@ -12,7 +12,7 @@ from rest_framework.response import Response
 from .constants import CACHE_ADMIN_STATS
 from .models import BlogPost, Contact, SiteVisit
 from .pagination import StandardPagination
-from .serializers import AdminUserSerializer
+from .serializers import AdminContactUpdateSerializer, AdminUserSerializer
 from .throttling import ClientIPUserRateThrottle
 
 
@@ -86,7 +86,7 @@ def admin_content(request):
             "type": "blog",
             "status": "published" if post.is_published else "draft",
             "author": post.author,
-            "createdAt": post.date.strftime("%Y-%m-%d"),
+            "createdAt": timezone.localdate(post.date).isoformat(),
             "views": post.view_count,
         }
         for post in page_items
@@ -114,7 +114,7 @@ def admin_messages(request):
             "subject": c.subject,
             "inquiry_type": c.inquiry_type,
             "is_processed": c.is_processed,
-            "created_at": c.created_at.strftime("%Y-%m-%d %H:%M"),
+            "created_at": timezone.localtime(c.created_at).strftime("%Y-%m-%d %H:%M"),
         }
         for c in page_items
     ]
@@ -150,20 +150,18 @@ def admin_message_detail(request, pk):
             }
         )
 
-    # PATCH — mark as processed
-    if "is_processed" in request.data:
-        contact.is_processed = request.data["is_processed"]
-        if contact.is_processed:
-            contact.processed_at = timezone.now()
-            contact.processed_by = request.user
-        else:
-            contact.processed_at = None
-            contact.processed_by = None
-        contact.save(update_fields=["is_processed", "processed_at", "processed_by"])
+    serializer = AdminContactUpdateSerializer(data=request.data, partial=True)
+    serializer.is_valid(raise_exception=True)
+    updates = serializer.validated_data.copy()
+    if "is_processed" in updates:
+        processed = updates["is_processed"]
+        updates["processed_at"] = timezone.now() if processed else None
+        updates["processed_by"] = request.user if processed else None
 
-    if "notes" in request.data:
-        contact.notes = request.data["notes"]
-        contact.save(update_fields=["notes"])
+    for field, value in updates.items():
+        setattr(contact, field, value)
+    if updates:
+        contact.save(update_fields=list(updates))
 
     return Response({"status": "updated"})
 

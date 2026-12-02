@@ -1,4 +1,5 @@
 from datetime import UTC, datetime
+
 from django.contrib.auth.models import User
 from django.db import IntegrityError, models
 from django.test import TestCase, override_settings
@@ -7,6 +8,7 @@ from rest_framework import status
 from rest_framework.response import Response
 from rest_framework.test import APITestCase
 from rest_framework_simplejwt.tokens import RefreshToken
+
 from ..models import BlogComment, BlogLike, BlogPost
 
 # Disable throttling for all tests to avoid rate-limit interference
@@ -81,10 +83,17 @@ class BlogPostAPITestCase(APITestCase):
     def test_filter_blog_posts_by_category(self):
         """Test filtering blog posts by category"""
         url = reverse("blog-list")
-        response: Response = self.client.get(url, {"category": "ai"})  # type: ignore
-        self.assertEqual(response.status_code, status.HTTP_200_OK)
-        assert response.data is not None
-        self.assertEqual(len(response.data["results"]), 1)
+        BlogPost.objects.create(title="Other category", category="ml")
+        second = BlogPost.objects.create(title="Another AI post", category="ai")
+        BlogPost.objects.create(title="Unpublished AI post", category="ai", is_published=False)
+        ids = []
+        for page in (1, 2):
+            response = self.client.get(url, {"category": "ai", "page_size": 1, "page": page})
+            self.assertEqual(response.status_code, status.HTTP_200_OK)
+            self.assertEqual(response.data["count"], 2)
+            self.assertEqual(len(response.data["results"]), 1)
+            ids.append(response.data["results"][0]["id"])
+        self.assertCountEqual(ids, [self.blog_post.pk, second.pk])
 
     def test_featured_blog_posts(self):
         """Test filtering featured blog posts"""
@@ -593,6 +602,27 @@ class BlogCommentAPITestCase(APITestCase):
         data = {"author_name": "User", "content": "x" * 1001, "post": self.post.pk}
         response = self.client.post(self.comments_url, data, format="json")
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_toggle_like_on_listed_reply(self):
+        parent = BlogComment.objects.create(post=self.post, author_name="Reader", content="First")
+        reply = BlogComment.objects.create(post=self.post, parent=parent, author_name="Reader", content="Second")
+        url = reverse("blog-comment-like", kwargs={"post_pk": self.post.pk, "pk": reply.pk})
+        for liked in (True, False):
+            response = self.client.post(url)
+            self.assertEqual(response.status_code, status.HTTP_200_OK)
+            self.assertEqual(response.data, {"liked": liked, "likes": int(liked)})
+            row = self.client.get(self.comments_url).data[0]
+            self.assertEqual(row["likes"], 0)
+            self.assertEqual(row["replies"][0]["likes"], int(liked))
+
+    def test_reject_reply_below_displayed_depth(self):
+        parent = BlogComment.objects.create(post=self.post, author_name="Reader", content="First")
+        reply = BlogComment.objects.create(post=self.post, parent=parent, author_name="Reader", content="Second")
+        data = {"author_name": "Reader", "content": "Third", "post": self.post.pk, "parent": reply.pk}
+        response = self.client.post(self.comments_url, data, format="json")
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("parent", response.data)
+        self.assertEqual(BlogComment.objects.count(), 2)
 
     def test_like_comment(self):
         """Can toggle like on a comment"""

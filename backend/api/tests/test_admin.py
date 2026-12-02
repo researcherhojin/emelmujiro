@@ -1,4 +1,5 @@
 from datetime import UTC, datetime, timedelta
+
 from django.contrib import admin
 from django.contrib.auth.models import User
 from django.test import RequestFactory, TestCase, override_settings
@@ -6,6 +7,7 @@ from django.urls import reverse
 from django.utils import timezone as django_timezone
 from rest_framework import status
 from rest_framework.test import APITestCase
+
 from ..models import BlogComment, BlogPost, Contact, ContactAttempt, NewsletterSubscription, Notification, SiteVisit
 
 # Disable throttling for all tests to avoid rate-limit interference
@@ -80,6 +82,19 @@ class AdminAPITestCase(APITestCase):
         self.assertEqual(item["status"], "published")
         self.assertEqual(item["author"], "Admin Author")
         self.assertEqual(item["views"], 42)
+
+    def test_admin_lists_display_dates_in_the_configured_timezone(self):
+        timestamp = datetime(2026, 12, 2, 15, 30, tzinfo=UTC)
+        BlogPost.objects.filter(pk=self.post.pk).update(date=timestamp)
+        Contact.objects.update(created_at=timestamp)
+        self.client.force_authenticate(user=self.admin)
+        for route, field, expected in [
+            ("admin-content", "createdAt", "2026-12-03"),
+            ("admin-messages", "created_at", "2026-12-03 00:30"),
+        ]:
+            with self.subTest(route=route):
+                response = self.client.get(reverse(route))
+                self.assertEqual(response.data["results"][0][field], expected)
 
     def test_admin_content_draft_status(self):
         """Unpublished post shows draft status"""
@@ -964,6 +979,27 @@ class AdminViewsAdditionalTestCase(APITestCase):
         self.assertFalse(contact.is_processed)
         self.assertIsNone(contact.processed_at)
         self.assertIsNone(contact.processed_by)
+
+    def test_message_patch_validates_before_saving(self):
+        contact = Contact.objects.create(name="Test", email="a@test.com", subject="Subject", message="Hello")
+        url = reverse("admin-message-detail", kwargs={"pk": contact.pk})
+        response = self.client.patch(url, {"is_processed": True, "notes": None}, format="json")
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        contact.refresh_from_db()
+        self.assertFalse(contact.is_processed)
+        self.assertIsNone(contact.processed_at)
+        self.assertIsNone(contact.processed_by)
+
+    def test_message_patch_normalizes_false_before_setting_audit_fields(self):
+        contact = Contact.objects.create(name="Test", email="a@test.com", subject="Subject", message="Hello")
+        url = reverse("admin-message-detail", kwargs={"pk": contact.pk})
+        response = self.client.patch(url, {"is_processed": "False", "notes": "Open"}, format="json")
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        contact.refresh_from_db()
+        self.assertFalse(contact.is_processed)
+        self.assertIsNone(contact.processed_at)
+        self.assertIsNone(contact.processed_by)
+        self.assertEqual(contact.notes, "Open")
 
     def test_admin_message_detail_patch_notes(self):
         """PATCH admin message detail updates notes"""
