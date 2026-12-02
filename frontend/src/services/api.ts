@@ -166,19 +166,24 @@ axiosInstance.interceptors.response.use(
   }
 );
 
+export const SEARCH_PAGE_SIZE = 10;
+
 // API methods with improved error handling
 export const api = {
   // Blog Read (public)
-  getBlogPosts: (page: number = 1, pageSize?: number) => {
+  getBlogPosts: (page: number = 1, pageSize?: number, category?: string) => {
     const size = pageSize || 6;
 
     // Use mock data if backend is not available
     if (USE_MOCK_API) {
-      return mockResponse(paginateMockData(mockBlogPosts, page, size));
+      const posts = category
+        ? mockBlogPosts.filter((post) => post.category === category)
+        : mockBlogPosts;
+      return mockResponse(paginateMockData(posts, page, size));
     }
 
     return axiosInstance.get<PaginatedResponse<BlogPost>>('blog-posts/', {
-      params: { page, page_size: size },
+      params: { page, page_size: size, ...(category && { category }) },
     });
   },
   getBlogPost: (id: number | string) => {
@@ -196,7 +201,7 @@ export const api = {
   },
   // `lang` is the route language; on /en the backend also matches the
   // English fields. Any other language sends the Korean-only search.
-  searchBlogPosts: (query: string, lang?: string) => {
+  searchBlogPosts: (query: string, lang?: string, page = 1) => {
     if (USE_MOCK_API) {
       const filtered = mockBlogPosts.filter(
         (post) =>
@@ -204,10 +209,15 @@ export const api = {
           post.content.toLowerCase().includes(query.toLowerCase()) ||
           (post.tags && post.tags.some((tag) => tag.toLowerCase().includes(query.toLowerCase())))
       );
-      return mockResponse(paginateMockData(filtered, 1, 10));
+      return mockResponse(paginateMockData(filtered, page, SEARCH_PAGE_SIZE));
     }
     return axiosInstance.get<PaginatedResponse<BlogPost>>('blog-posts/', {
-      params: lang?.startsWith('en') ? { search: query, lang: 'en' } : { search: query },
+      params: {
+        search: query,
+        page,
+        page_size: SEARCH_PAGE_SIZE,
+        ...(lang?.startsWith('en') && { lang: 'en' }),
+      },
     });
   },
   getBlogCategories: () => {

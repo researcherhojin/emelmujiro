@@ -45,9 +45,8 @@ const FIELD_BASE_CLASS =
  */
 type TranslationState = 'none' | 'current' | 'outdated';
 
-const BlogEditor: React.FC = () => {
+const PostEditor: React.FC<{ id?: string }> = ({ id }) => {
   const { t } = useTranslation();
-  const { id } = useParams<{ id: string }>();
   const { localizedNavigate } = useLocalizedPath();
   const { user } = useAuth();
   const isEditMode = Boolean(id);
@@ -68,13 +67,19 @@ const BlogEditor: React.FC = () => {
   const [initialContent, setInitialContent] = useState('');
   const [showPreview, setShowPreview] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [loading, setLoading] = useState(isEditMode);
+  const [loadState, setLoadState] = useState<'loading' | 'ready' | 'failed'>(
+    isEditMode ? 'loading' : 'ready'
+  );
+  const [loadAttempt, setLoadAttempt] = useState(0);
   const [translationState, setTranslationState] = useState<TranslationState>('none');
+  const mounted = useRef(false);
   const navigateTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const { toast, showToast } = useToast();
 
   useEffect(() => {
+    mounted.current = true;
     return () => {
+      mounted.current = false;
       if (navigateTimerRef.current) {
         clearTimeout(navigateTimerRef.current);
       }
@@ -99,10 +104,12 @@ const BlogEditor: React.FC = () => {
 
   // Load existing post in edit mode
   useEffect(() => {
-    if (!isEditMode || !id) return;
+    if (!id) return;
+    let active = true;
     const loadPost = async () => {
       try {
         const response = await api.getBlogPost(id);
+        if (!active) return;
         const post = response.data;
         setMeta({
           title: post.title,
@@ -119,14 +126,18 @@ const BlogEditor: React.FC = () => {
         setContentHtml(post.content_html || '');
         setContentText(post.content || '');
       } catch (error) {
+        if (!active) return;
         logger.error('Failed to load post:', error);
-        showToast(t('blogEditor.loadError', 'Failed to load post'), 'error');
-      } finally {
-        setLoading(false);
+        setLoadState('failed');
+        return;
       }
+      setLoadState('ready');
     };
     loadPost();
-  }, [id, isEditMode, showToast, t]);
+    return () => {
+      active = false;
+    };
+  }, [id, loadAttempt]);
 
   const handleMetaChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
@@ -170,17 +181,22 @@ const BlogEditor: React.FC = () => {
 
       if (isEditMode && id) {
         await api.updateBlogPost(id, data);
-        showToast(t('blogEditor.postUpdated', 'Post updated'), 'success');
       } else {
         await api.createBlogPost(data);
-        showToast(t('blogEditor.postSaved', 'Post saved'), 'success');
       }
 
+      if (!mounted.current) return;
+      showToast(
+        isEditMode
+          ? t('blogEditor.postUpdated', 'Post updated')
+          : t('blogEditor.postSaved', 'Post saved'),
+        'success'
+      );
       navigateTimerRef.current = setTimeout(() => localizedNavigate('/insights'), 500);
     } catch (error) {
+      if (!mounted.current) return;
       logger.error('Failed to save post:', error);
       showToast(t('blogEditor.saveError', 'Failed to save'), 'error');
-    } finally {
       setSaving(false);
     }
   };
@@ -211,7 +227,24 @@ const BlogEditor: React.FC = () => {
     );
   }
 
-  if (loading) {
+  if (loadState === 'failed') {
+    return (
+      <div className="min-h-screen py-24 text-center">
+        <p role="alert">{t('blogEditor.loadError', 'Failed to load post')}</p>
+        <button
+          className="mt-3 underline"
+          onClick={() => {
+            setLoadState('loading');
+            setLoadAttempt((attempt) => attempt + 1);
+          }}
+        >
+          {t('errorBoundary.retry')}
+        </button>
+      </div>
+    );
+  }
+
+  if (loadState === 'loading') {
     return (
       <div className="min-h-screen bg-gray-50 dark:bg-gray-950 flex items-center justify-center">
         <div className="text-gray-500 dark:text-gray-400">{t('blogEditor.loadingPost')}</div>
@@ -277,7 +310,7 @@ const BlogEditor: React.FC = () => {
           </div>
         </div>
 
-        {showPreview ? (
+        {showPreview && (
           /* Preview Mode */
           <div className="bg-white dark:bg-gray-900 rounded-lg shadow-xs border border-gray-200 dark:border-gray-700 p-8">
             {meta.image_url && (
@@ -293,94 +326,101 @@ const BlogEditor: React.FC = () => {
             {meta.description && (
               <p className="text-gray-500 dark:text-gray-400 mb-6">{meta.description}</p>
             )}
-            <div
-              className="prose prose-lg prose-gray dark:prose-invert max-w-none"
-              dangerouslySetInnerHTML={{ __html: sanitizeBlogHtml(contentHtml) }}
-            />
-          </div>
-        ) : (
-          /* Editor Mode */
-          <div className="space-y-6">
-            {translationState !== 'none' && (
-              <p
-                role="note"
-                className="px-4 py-3 rounded-lg text-sm bg-amber-50 text-amber-800 dark:bg-amber-900/20 dark:text-amber-300"
-              >
-                {translationState === 'current'
-                  ? t('blogEditor.translationCurrent')
-                  : t('blogEditor.translationOutdated')}
-              </p>
-            )}
-            {/* Title */}
-            <input
-              type="text"
-              name="title"
-              value={meta.title}
-              onChange={handleMetaChange}
-              placeholder={t('blogEditor.enterTitle', 'Enter title...')}
-              className="w-full text-3xl font-bold bg-transparent border-none outline-hidden placeholder-gray-300 dark:placeholder-gray-600 dark:text-white"
-            />
-
-            {/* Metadata row */}
-            <div className="flex flex-wrap gap-3">
-              <select
-                name="category"
-                value={meta.category}
-                onChange={handleMetaChange}
-                className={`px-3 py-1.5 ${FIELD_BASE_CLASS}`}
-              >
-                {apiCategories
-                  ? apiCategories.map((cat) => (
-                      <option key={cat.value} value={cat.value}>
-                        {cat.label}
-                      </option>
-                    ))
-                  : CATEGORY_KEYS.map((cat) => (
-                      <option key={cat.value} value={cat.value}>
-                        {t(cat.labelKey)}
-                      </option>
-                    ))}
-              </select>
-              <input
-                type="text"
-                name="tags"
-                value={meta.tags}
-                onChange={handleMetaChange}
-                placeholder={t('blogEditor.tagsPlaceholder', 'Tags (comma-separated)')}
-                className={`flex-1 min-w-[200px] px-3 py-1.5 ${FIELD_BASE_CLASS}`}
+            {contentHtml ? (
+              <div
+                className="prose prose-lg prose-gray dark:prose-invert max-w-none"
+                dangerouslySetInnerHTML={{ __html: sanitizeBlogHtml(contentHtml) }}
               />
-            </div>
-
-            {/* Description / Excerpt */}
-            <textarea
-              name="description"
-              value={meta.description}
-              onChange={handleMetaChange}
-              placeholder={t(
-                'blogEditor.excerptPlaceholder',
-                'Brief description (auto-generated if empty)'
-              )}
-              rows={2}
-              className={`w-full px-3 py-2 resize-none ${FIELD_BASE_CLASS}`}
-            />
-
-            {/* Image URL */}
-            <input
-              type="text"
-              name="image_url"
-              value={meta.image_url}
-              onChange={handleMetaChange}
-              placeholder={t('blogEditor.imageUrlPlaceholder', 'Cover image URL (optional)')}
-              className={`w-full px-3 py-1.5 ${FIELD_BASE_CLASS}`}
-            />
-
-            {/* TipTap Editor */}
-            <TipTapEditor content={initialContent} onChange={handleEditorChange} />
+            ) : (
+              <p className="whitespace-pre-wrap">{contentText}</p>
+            )}
           </div>
         )}
+        <div hidden={showPreview} className="space-y-6">
+          {translationState !== 'none' && (
+            <p
+              role="note"
+              className="px-4 py-3 rounded-lg text-sm bg-amber-50 text-amber-800 dark:bg-amber-900/20 dark:text-amber-300"
+            >
+              {translationState === 'current'
+                ? t('blogEditor.translationCurrent')
+                : t('blogEditor.translationOutdated')}
+            </p>
+          )}
+          {/* Title */}
+          <input
+            type="text"
+            name="title"
+            value={meta.title}
+            onChange={handleMetaChange}
+            placeholder={t('blogEditor.enterTitle', 'Enter title...')}
+            className="w-full text-3xl font-bold bg-transparent border-none outline-hidden placeholder-gray-300 dark:placeholder-gray-600 dark:text-white"
+          />
+
+          {/* Metadata row */}
+          <div className="flex flex-wrap gap-3">
+            <select
+              name="category"
+              value={meta.category}
+              onChange={handleMetaChange}
+              className={`px-3 py-1.5 ${FIELD_BASE_CLASS}`}
+            >
+              {apiCategories
+                ? apiCategories.map((cat) => (
+                    <option key={cat.value} value={cat.value}>
+                      {cat.label}
+                    </option>
+                  ))
+                : CATEGORY_KEYS.map((cat) => (
+                    <option key={cat.value} value={cat.value}>
+                      {t(cat.labelKey)}
+                    </option>
+                  ))}
+            </select>
+            <input
+              type="text"
+              name="tags"
+              value={meta.tags}
+              onChange={handleMetaChange}
+              placeholder={t('blogEditor.tagsPlaceholder', 'Tags (comma-separated)')}
+              className={`flex-1 min-w-50 px-3 py-1.5 ${FIELD_BASE_CLASS}`}
+            />
+          </div>
+
+          {/* Description / Excerpt */}
+          <textarea
+            name="description"
+            value={meta.description}
+            onChange={handleMetaChange}
+            placeholder={t(
+              'blogEditor.excerptPlaceholder',
+              'Brief description (auto-generated if empty)'
+            )}
+            rows={2}
+            className={`w-full px-3 py-2 resize-none ${FIELD_BASE_CLASS}`}
+          />
+
+          {/* Image URL */}
+          <input
+            type="text"
+            name="image_url"
+            value={meta.image_url}
+            onChange={handleMetaChange}
+            placeholder={t('blogEditor.imageUrlPlaceholder', 'Cover image URL (optional)')}
+            className={`w-full px-3 py-1.5 ${FIELD_BASE_CLASS}`}
+          />
+
+          {/* TipTap Editor */}
+          <TipTapEditor content={initialContent} onChange={handleEditorChange} />
+        </div>
       </div>
     </div>
   );
+};
+
+const BlogEditor: React.FC = () => {
+  const { id } = useParams<{ id: string }>();
+  return <PostEditor key={id} id={id} />;
 };
 
 export default BlogEditor;

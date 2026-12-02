@@ -104,6 +104,16 @@ describe('useScrollToSection', () => {
     expect(mockElement.scrollIntoView).not.toHaveBeenCalled();
   });
 
+  it('keeps English readers on the English site when opening a home section', () => {
+    const { result } = renderHook(() => useScrollToSection(), {
+      wrapper: createWrapper(['/en/profile']),
+    });
+
+    act(() => result.current('services'));
+
+    expect(mockNavigate).toHaveBeenCalledWith('/en');
+  });
+
   it('cleans up timer on unmount', () => {
     vi.spyOn(document, 'getElementById').mockReturnValue(mockElement as unknown as HTMLElement);
     const clearTimeoutSpy = vi.spyOn(global, 'clearTimeout');

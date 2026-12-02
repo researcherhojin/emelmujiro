@@ -180,11 +180,34 @@ describe('ServiceModal', () => {
 
     const overlay = screen.getByLabelText('accessibility.closeModalOverlay');
     fireEvent.keyDown(overlay, { key: 'Escape' });
-    // Document-level + overlay Escape handlers may both fire
-    expect(onClose).toHaveBeenCalled();
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 
-  it('does not call onClose for non-Escape keys on overlay', () => {
+  it('returns focus to the opener after navigating and closing', () => {
+    const view = (isOpen: boolean, currentIndex: number) => (
+      <>
+        <button>Open services</button>
+        <ServiceModal
+          isOpen={isOpen}
+          services={multiServices}
+          currentIndex={currentIndex}
+          onNavigate={onNavigate}
+          onClose={onClose}
+          onContactClick={onContactClick}
+        />
+      </>
+    );
+    const { rerender } = render(view(false, 0));
+    const opener = screen.getByRole('button', { name: 'Open services' });
+    opener.focus();
+    rerender(view(true, 0));
+    expect(screen.getByLabelText('accessibility.closeModal')).toHaveFocus();
+    rerender(view(true, 1));
+    rerender(view(false, 1));
+    expect(opener).toHaveFocus();
+  });
+
+  it('uses a native button for keyboard activation of the overlay', () => {
     render(
       <ServiceModal
         isOpen={true}
@@ -197,8 +220,8 @@ describe('ServiceModal', () => {
     );
 
     const overlay = screen.getByLabelText('accessibility.closeModalOverlay');
-    fireEvent.keyDown(overlay, { key: 'Enter' });
-    expect(onClose).not.toHaveBeenCalled();
+    expect(overlay.tagName).toBe('BUTTON');
+    expect(overlay).toHaveAttribute('type', 'button');
   });
 
   it('calls onContactClick when contact button is clicked', () => {

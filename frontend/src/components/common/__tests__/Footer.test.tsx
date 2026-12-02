@@ -503,7 +503,7 @@ describe('Footer Component', () => {
         fireEvent.click(modalContactButton!);
 
         // Modal contact navigates to /contact
-        expect(mockNavigate).toHaveBeenCalledWith('/contact');
+        expect(mockNavigate).toHaveBeenCalledWith('/contact?service=llm-genai');
       },
       MODAL_TEST_TIMEOUT
     );
@@ -666,8 +666,8 @@ describe('Footer Component', () => {
         );
 
         const backdrop = screen.getByLabelText('accessibility.closeModalOverlay');
-        expect(backdrop).toHaveAttribute('role', 'button');
-        expect(backdrop).toHaveAttribute('tabIndex', '0');
+        expect(backdrop).toHaveRole('button');
+        expect(backdrop.tabIndex).toBe(0);
       },
       MODAL_TEST_TIMEOUT
     );

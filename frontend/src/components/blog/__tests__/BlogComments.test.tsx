@@ -89,6 +89,77 @@ describe('BlogComments', () => {
     mockUseAuth.mockReturnValue({ user: null });
   });
 
+  it('starts a fresh draft and ignores old comments when the post changes', async () => {
+    let finish!: (response: { data: typeof mockCommentsData }) => void;
+    mockGetComments.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          finish = resolve;
+        })
+    );
+    const view = render(<BlogComments postId="1" />);
+    fireEvent.change(screen.getByPlaceholderText('blog.commentPlaceholder'), {
+      target: { value: 'Draft for first post' },
+    });
+    view.rerender(<BlogComments postId="2" />);
+    await act(async () => finish({ data: mockCommentsData }));
+    expect(screen.getByPlaceholderText('blog.commentPlaceholder')).toHaveValue('');
+    expect(screen.queryByText('Great article!')).not.toBeInTheDocument();
+  });
+
+  it('keeps refreshed comments when the initial read finishes last', async () => {
+    let finish!: (response: { data: typeof mockCommentsData }) => void;
+    mockGetComments.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          finish = resolve;
+        })
+    );
+    mockGetComments.mockResolvedValueOnce({ data: mockCommentsData });
+    render(<BlogComments postId="1" />);
+    fireEvent.change(screen.getByPlaceholderText('blog.namePlaceholder'), {
+      target: { value: 'Reader' },
+    });
+    fireEvent.change(screen.getByPlaceholderText('blog.commentPlaceholder'), {
+      target: { value: 'Great article!' },
+    });
+    fireEvent.click(screen.getByText('blog.writeComment'));
+    await screen.findByText('Great article!');
+    await act(async () => finish({ data: [] }));
+    expect(screen.getByText('Great article!')).toBeInTheDocument();
+  });
+
+  it.each(['comment', 'reply'] as const)(
+    'submits a pending %s only once and retains later edits',
+    async (kind) => {
+      mockGetComments.mockResolvedValue({ data: mockCommentsData });
+      let finish!: () => void;
+      mockCreateComment.mockImplementationOnce(
+        () =>
+          new Promise<void>((resolve) => {
+            finish = resolve;
+          })
+      );
+      render(<BlogComments postId="1" />);
+      fireEvent.change(screen.getByPlaceholderText('blog.namePlaceholder'), {
+        target: { value: 'Reader' },
+      });
+      if (kind === 'reply') fireEvent.click(await screen.findByLabelText('blog.replyTo(John Doe)'));
+      const input = screen.getByPlaceholderText(
+        kind === 'reply' ? 'blog.replyPlaceholder' : 'blog.commentPlaceholder'
+      );
+      const submit = screen.getByText(kind === 'reply' ? 'blog.writeReply' : 'blog.writeComment');
+      fireEvent.change(input, { target: { value: 'First draft' } });
+      fireEvent.click(submit);
+      fireEvent.click(submit);
+      expect(mockCreateComment).toHaveBeenCalledTimes(1);
+      fireEvent.change(input, { target: { value: 'Second draft' } });
+      await act(async () => finish());
+      expect(input).toHaveValue('Second draft');
+      expect(submit).toBeEnabled();
+    }
+  );
+
   it('renders comments section', async () => {
     render(<BlogComments postId="1" />);
     await waitFor(() => {
@@ -286,6 +357,34 @@ describe('BlogComments', () => {
     });
   });
 
+  it('opens the comment form when reading browser storage is blocked', async () => {
+    vi.mocked(localStorage.getItem).mockImplementationOnce(() => {
+      throw new Error('Storage unavailable');
+    });
+    render(<BlogComments postId="1" />);
+    expect(await screen.findByPlaceholderText('blog.namePlaceholder')).toHaveValue('');
+  });
+
+  it('posts a comment when the browser cannot remember the author', async () => {
+    vi.mocked(localStorage.setItem).mockImplementationOnce(() => {
+      throw new Error('Storage unavailable');
+    });
+    render(<BlogComments postId="1" />);
+    fireEvent.change(screen.getByPlaceholderText('blog.namePlaceholder'), {
+      target: { value: 'Reader' },
+    });
+    fireEvent.change(screen.getByPlaceholderText('blog.commentPlaceholder'), {
+      target: { value: 'Hello' },
+    });
+    fireEvent.click(screen.getByText('blog.writeComment'));
+    await waitFor(() =>
+      expect(mockCreateComment).toHaveBeenCalledWith('1', {
+        author_name: 'Reader',
+        content: 'Hello',
+      })
+    );
+  });
+
   it('loads saved author name from localStorage on mount', async () => {
     localStorage.setItem('commentAuthorName', 'Previously Saved');
     mockGetComments.mockResolvedValue({ data: [] });
@@ -298,7 +397,10 @@ describe('BlogComments', () => {
     });
   });
 
-  it('submits a reply to a comment', async () => {
+  it('submits a reply even when the browser cannot remember the author', async () => {
+    vi.mocked(localStorage.setItem).mockImplementationOnce(() => {
+      throw new Error('Storage unavailable');
+    });
     mockGetComments.mockResolvedValueOnce({ data: mockCommentsData });
     mockCreateComment.mockResolvedValueOnce({ data: { id: 20 } });
     // After reply, refetch
@@ -378,6 +480,51 @@ describe('BlogComments', () => {
     fireEvent.click(screen.getByText('blog.writeReply'));
 
     expect(mockCreateComment).not.toHaveBeenCalled();
+  });
+
+  it('keeps a separate draft for each reply target', async () => {
+    mockGetComments.mockResolvedValue({ data: mockCommentsData });
+    render(<BlogComments postId="1" />);
+    const first = await screen.findByLabelText('blog.replyTo(John Doe)');
+    fireEvent.click(first);
+    fireEvent.change(screen.getByPlaceholderText('blog.replyPlaceholder'), {
+      target: { value: 'For John' },
+    });
+    fireEvent.click(screen.getByLabelText('blog.replyTo(Jane Smith)'));
+    expect(screen.getByPlaceholderText('blog.replyPlaceholder')).toHaveValue('');
+    fireEvent.click(first);
+    expect(screen.getByPlaceholderText('blog.replyPlaceholder')).toHaveValue('For John');
+  });
+
+  it('keeps the active draft when an earlier reply finishes', async () => {
+    mockGetComments.mockResolvedValue({ data: mockCommentsData });
+    let finish!: () => void;
+    mockCreateComment.mockImplementationOnce(
+      () =>
+        new Promise<void>((resolve) => {
+          finish = resolve;
+        })
+    );
+    render(<BlogComments postId="1" />);
+    fireEvent.change(screen.getByPlaceholderText('blog.namePlaceholder'), {
+      target: { value: 'Reader' },
+    });
+    fireEvent.click(await screen.findByLabelText('blog.replyTo(John Doe)'));
+    fireEvent.change(screen.getByPlaceholderText('blog.replyPlaceholder'), {
+      target: { value: 'For John' },
+    });
+    fireEvent.click(screen.getByText('blog.writeReply'));
+    fireEvent.click(screen.getByLabelText('blog.replyTo(Jane Smith)'));
+    fireEvent.change(screen.getByPlaceholderText('blog.replyPlaceholder'), {
+      target: { value: 'For Jane' },
+    });
+    await act(async () => finish());
+    expect(screen.getByPlaceholderText('blog.replyPlaceholder')).toHaveValue('For Jane');
+    expect(mockCreateComment).toHaveBeenCalledWith('1', {
+      author_name: 'Reader',
+      content: 'For John',
+      parent: 1,
+    });
   });
 
   it('cancels a reply and clears reply content', async () => {
@@ -478,10 +625,12 @@ describe('BlogComments', () => {
 
     render(<BlogComments postId="1" />);
 
-    // Should show empty state when fetch fails
-    await waitFor(() => {
-      expect(screen.getByText('blog.noCommentsYet')).toBeInTheDocument();
-    });
+    expect(await screen.findByRole('alert')).toHaveTextContent('blog.commentLoadFailed');
+    expect(screen.queryByText('blog.noCommentsYet')).not.toBeInTheDocument();
+    mockGetComments.mockResolvedValueOnce({ data: mockCommentsData });
+    fireEvent.click(screen.getByRole('button', { name: 'errorBoundary.retry' }));
+    expect(await screen.findByText('Great article!')).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
   it('handles API error when creating comment', async () => {
@@ -505,6 +654,10 @@ describe('BlogComments', () => {
         expect.any(Error)
       );
     });
+    expect(await screen.findByRole('alert')).toHaveTextContent('blog.commentSubmitFailed');
+    fireEvent.click(screen.getByText('blog.writeComment'));
+    await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument());
+    expect(mockCreateComment).toHaveBeenCalledTimes(2);
   });
 
   it('handles API error when liking comment', async () => {
@@ -581,6 +734,10 @@ describe('BlogComments', () => {
         expect.any(Error)
       );
     });
+    expect(await screen.findByRole('alert')).toHaveTextContent('blog.commentSubmitFailed');
+    fireEvent.click(screen.getByText('blog.writeReply'));
+    await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument());
+    expect(mockCreateComment).toHaveBeenCalledTimes(2);
   });
 
   it('closes reply form after successful reply submission', async () => {

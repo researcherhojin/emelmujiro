@@ -10,10 +10,10 @@ vi.mock('../../contact/ContactInfo', () => ({
 }));
 
 describe('ContactPage', () => {
-  const renderPage = () =>
+  const renderPage = (path = '/contact') =>
     render(
       <HelmetProvider>
-        <MemoryRouter>
+        <MemoryRouter initialEntries={[path]}>
           <ContactPage />
         </MemoryRouter>
       </HelmetProvider>
@@ -28,6 +28,21 @@ describe('ContactPage', () => {
   it('renders Google Form description', () => {
     renderPage();
     expect(screen.getByText('contact.googleForm.description')).toBeInTheDocument();
+  });
+
+  it('includes the selected service in the email inquiry', () => {
+    renderPage('/contact?service=computer-vision');
+    const link = screen.getByRole('link', { name: 'contact.emailInquiry' });
+    expect(new URL(link.getAttribute('href')!).searchParams.get('subject')).toBe(
+      'services.computerVision.title'
+    );
+    expect(screen.getByText('services.computerVision.title')).toBeInTheDocument();
+  });
+
+  it('offers a general email inquiry for an unknown service', () => {
+    renderPage('/contact?service=unknown');
+    const link = screen.getByRole('link', { name: 'contact.emailInquiry' });
+    expect(link.getAttribute('href')).toMatch(/^mailto:[^?]+$/);
   });
 
   it('renders Google Form iframe', () => {

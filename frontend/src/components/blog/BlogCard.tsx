@@ -42,7 +42,7 @@ const BlogCard: React.FC<BlogCardProps> = memo(({ post, featured = false, index 
                   onDragStart={preventImageAction}
                 />
               ) : (
-                <div className="w-full h-full min-h-[280px] bg-linear-to-br/srgb from-gray-50 to-gray-100 dark:from-gray-800 dark:to-gray-900" />
+                <div className="w-full h-full min-h-70 bg-linear-to-br/srgb from-gray-50 to-gray-100 dark:from-gray-800 dark:to-gray-900" />
               )}
             </div>
             <div className="flex flex-col justify-center p-8 lg:p-12">

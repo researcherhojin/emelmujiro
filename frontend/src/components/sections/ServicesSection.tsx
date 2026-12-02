@@ -2,7 +2,7 @@ import React, { memo, useState, useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocalizedPath } from '../../hooks/useLocalizedPath';
 import { GraduationCap, Lightbulb, Bot, Eye } from 'lucide-react';
-import { getServices } from '../../data/footerData';
+import { getServices, serviceLinks } from '../../data/footerData';
 import ServiceModal from '../common/ServiceModal';
 
 import { trackServiceOpen } from '../../utils/analytics';
@@ -73,7 +73,7 @@ const ServiceCard: React.FC<ServiceCardProps> = memo(({ service, onClick }) => {
 
 ServiceCard.displayName = 'ServiceCard';
 
-const SERVICE_KEYS = ['ai-education', 'ai-consulting', 'llm-genai', 'computer-vision'];
+const SERVICE_KEYS = serviceLinks.map(({ key }) => key);
 
 const ServicesSection: React.FC = memo(() => {
   const { t, i18n } = useTranslation();
@@ -105,8 +105,8 @@ const ServicesSection: React.FC = memo(() => {
 
   const handleContactClick = useCallback(() => {
     setIsModalOpen(false);
-    localizedNavigate('/contact');
-  }, [localizedNavigate]);
+    localizedNavigate(`/contact?service=${SERVICE_KEYS[modalIndex]}`);
+  }, [localizedNavigate, modalIndex]);
 
   const services: Service[] = [
     {

@@ -1,6 +1,13 @@
 import { LucideIcon, GraduationCap, Lightbulb, Bot, Eye } from 'lucide-react';
 import i18n from '../i18n';
 
+export const serviceLinks = [
+  { key: 'ai-education', titleKey: 'services.education.title' },
+  { key: 'ai-consulting', titleKey: 'services.consulting.title' },
+  { key: 'llm-genai', titleKey: 'services.llmGenai.title' },
+  { key: 'computer-vision', titleKey: 'services.computerVision.title' },
+] as const;
+
 export interface ServiceDetail {
   title: string;
   icon: LucideIcon;

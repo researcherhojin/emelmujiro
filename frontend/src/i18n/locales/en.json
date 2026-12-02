@@ -89,11 +89,13 @@
     }
   },
   "contact": {
+    "selectedService": "Selected service",
+    "emailInquiry": "Email your inquiry",
     "sectionLabel": "CONTACT",
     "title": "Contact Us",
     "subtitle": "Want to discuss your project?",
     "googleForm": {
-      "description": "The form is in Korean. You can also email your inquiry.",
+      "description": "The inquiry form below is in Korean.",
       "loading": "Loading form...",
       "openInNewTab": "Open in new tab",
       "formTitle": "Online Meeting Request"
@@ -116,10 +118,13 @@
     "subtitle": "AI trends and practical insights",
     "readMoreDetail": "Read More",
     "commentsCount": "Comments ({{count}})",
+    "commentLoadFailed": "Could not load comments.",
+    "commentSubmitFailed": "Could not post. Please try again.",
     "writeComment": "Write Comment",
     "noCommentsYet": "No comments yet. Be the first to comment!",
     "searchPlaceholder": "Search insights...",
     "recentSearches": "Recent Searches",
+    "clearSearch": "Clear search",
     "clearAll": "Clear All",
     "searchResults": "{{count}} results found",
     "noSearchResults": "No results found",

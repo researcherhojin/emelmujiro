@@ -104,11 +104,16 @@ const ServiceModal: React.FC<ServiceModalProps> = memo(
       return () => document.removeEventListener('keydown', handleKeyDown);
     }, [isOpen, onClose, goPrev, goNext]);
 
-    // Auto-focus close button when modal opens or service changes
     useEffect(() => {
-      if (isOpen && closeButtonRef.current) {
-        closeButtonRef.current.focus();
-      }
+      if (!isOpen || !closeButtonRef.current) return;
+      const opener = document.activeElement;
+      return () => {
+        if (opener instanceof HTMLElement && opener.isConnected) opener.focus();
+      };
+    }, [isOpen]);
+
+    useEffect(() => {
+      if (isOpen) closeButtonRef.current?.focus();
     }, [isOpen, currentIndex]);
 
     // Focus trapping
@@ -151,16 +156,12 @@ const ServiceModal: React.FC<ServiceModalProps> = memo(
         onKeyDown={handleKeyDown}
       >
         <div className="flex items-center justify-center min-h-screen px-4 py-8">
-          <div
+          <button
+            type="button"
             className="fixed inset-0 bg-gray-500/75 dark:bg-gray-900/80 transition-opacity"
             onClick={onClose}
-            onKeyDown={(e) => {
-              if (e.key === 'Escape') onClose();
-            }}
-            role="button"
-            tabIndex={0}
             aria-label={t('accessibility.closeModalOverlay')}
-          ></div>
+          />
 
           {/* Prev arrow — hidden on mobile, visible on sm+ */}
           {hasPrev && (

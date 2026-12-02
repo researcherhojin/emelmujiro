@@ -60,9 +60,9 @@ export function useLocalizedPath() {
   const switchLanguagePath = useCallback(
     (targetLang: string): string => {
       const basePath = stripLangPrefix(location.pathname);
-      return buildLocalizedPath(basePath, targetLang);
+      return buildLocalizedPath(basePath, targetLang) + location.search + location.hash;
     },
-    [location.pathname]
+    [location.pathname, location.search, location.hash]
   );
 
   return {

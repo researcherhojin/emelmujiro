@@ -1,5 +1,7 @@
 import React, { memo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useSearchParams } from 'react-router';
+import { serviceLinks } from '../../data/footerData';
 import { ExternalLink } from 'lucide-react';
 import SEOHelmet from '../common/SEOHelmet';
 import StructuredData from '../common/StructuredData';
@@ -12,7 +14,11 @@ const GOOGLE_FORM_LINK =
   'https://docs.google.com/forms/d/e/1FAIpQLSe8rXKQBFzJQbG9G-Gq2uT4dWogpga87eWGpbyhN2-vou0bBA/viewform?usp=dialog';
 
 const ContactPage: React.FC = memo(() => {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
+  const [params] = useSearchParams();
+  const service = serviceLinks.find(({ key }) => key === params.get('service'));
+  const serviceTitle = service && t(service.titleKey);
+  const emailHref = `mailto:${CONTACT_EMAIL}${serviceTitle ? `?subject=${encodeURIComponent(serviceTitle)}` : ''}`;
   const [iframeLoaded, setIframeLoaded] = useState(false);
 
   return (
@@ -36,14 +42,17 @@ const ContactPage: React.FC = memo(() => {
             </p>
             <p className="mt-2 text-sm sm:text-base text-gray-500 dark:text-gray-400 break-keep">
               {t('contact.googleForm.description')}
-              {i18n.language === 'en' && (
-                <>
-                  {' '}
-                  <a className="underline" href={`mailto:${CONTACT_EMAIL}`}>
-                    {t('contact.info.emailLabel')} · {CONTACT_EMAIL}
-                  </a>
-                </>
-              )}
+            </p>
+            {serviceTitle && (
+              <p className="mt-2 font-medium text-gray-900 dark:text-white">
+                {t('contact.selectedService')} · <span>{serviceTitle}</span>
+              </p>
+            )}
+            <p className="mt-2 text-sm text-gray-600 dark:text-gray-300">
+              {t('contact.info.responseMessage')}{' '}
+              <a className="underline" href={emailHref}>
+                {t('contact.emailInquiry')}
+              </a>
             </p>
           </div>
         </section>
@@ -94,7 +103,7 @@ const ContactPage: React.FC = memo(() => {
 
             {/* Contact Info Sidebar */}
             <div>
-              <ContactInfo />
+              <ContactInfo emailHref={emailHref} />
             </div>
           </div>
         </section>

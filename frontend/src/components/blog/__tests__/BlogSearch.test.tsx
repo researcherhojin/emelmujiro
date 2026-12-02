@@ -1,6 +1,7 @@
 import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { vi, describe, it, expect, beforeEach } from 'vitest';
+import { AxiosHeaders } from 'axios';
 import { MemoryRouter } from 'react-router';
 import { HelmetProvider } from 'react-helmet-async';
 
@@ -21,14 +22,17 @@ vi.mock('react-i18next', () => ({
 }));
 
 import BlogSearch from '../BlogSearch';
+import BlogListPage from '../BlogListPage';
 import { BlogProvider } from '../../../contexts/BlogContext';
 import { api } from '../../../services/api';
 import type { BlogPost } from '../../../types';
 
 // Mock the api module properly
 vi.mock('../../../services/api', () => ({
+  SEARCH_PAGE_SIZE: 10,
   api: {
     searchBlogPosts: vi.fn(),
+    getBlogCategories: vi.fn().mockResolvedValue({ data: [] }),
   },
   default: {
     searchBlogPosts: vi.fn(),
@@ -88,7 +92,8 @@ vi.mock('../../../contexts/BlogContext', () => ({
 }));
 
 // Mock lucide-react icons
-vi.mock('lucide-react', () => ({
+vi.mock('lucide-react', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('lucide-react')>()),
   Search: () => <div data-testid="search-icon">Search</div>,
   X: () => <div data-testid="x-icon">X</div>,
 }));
@@ -121,6 +126,82 @@ describe('BlogSearch', () => {
       headers: {},
       config: {} as any,
     });
+  });
+
+  it('keeps the newest results when searches finish out of order', async () => {
+    const search = vi.mocked(api.searchBlogPosts);
+    const response = {
+      data: { count: mockPosts.length, results: mockPosts, next: null, previous: null },
+      status: 200,
+      statusText: 'OK',
+      headers: {},
+      config: { headers: new AxiosHeaders() },
+    };
+    let finishFirst!: () => void;
+    search.mockImplementationOnce(
+      () =>
+        new Promise<typeof response>((resolve) => {
+          finishFirst = () => resolve(response);
+        })
+    );
+    const onSearch = vi.fn();
+    renderWithProviders(<BlogSearch onSearch={onSearch} />);
+    const input = screen.getByRole('textbox');
+    fireEvent.change(input, { target: { value: 'R' } });
+    fireEvent.change(input, { target: { value: 'Redux' } });
+    await waitFor(() => expect(onSearch).toHaveBeenCalledWith([]));
+    await act(async () => finishFirst());
+
+    expect(onSearch).toHaveBeenCalledTimes(1);
+  });
+
+  it('ignores a pending search failure after the reader clears the search', async () => {
+    let rejectSearch!: (error: Error) => void;
+    vi.mocked(api.searchBlogPosts).mockImplementationOnce(
+      () =>
+        new Promise<never>((_, reject) => {
+          rejectSearch = reject;
+        })
+    );
+    const onSearch = vi.fn();
+    renderWithProviders(<BlogSearch onSearch={onSearch} />);
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'React' } });
+    const clearButton = screen.getByRole('button', { name: 'blog.clearSearch' });
+    clearButton.focus();
+    fireEvent.click(clearButton);
+    expect(screen.getByRole('textbox')).toHaveFocus();
+    await act(async () => rejectSearch(new Error('delayed failure')));
+
+    expect(onSearch).toHaveBeenCalledTimes(1);
+    expect(onSearch).toHaveBeenLastCalledWith(mockPosts);
+  });
+
+  it('pages English search results, keeping the current page available after a failed request', async () => {
+    i18nState.lang = 'en';
+    const search = vi.mocked(api.searchBlogPosts);
+    const response = (post: BlogPost) => ({
+      data: { results: [post], count: 11, next: null, previous: null },
+      status: 200,
+      statusText: 'OK',
+      headers: {},
+      config: { headers: new AxiosHeaders() },
+    });
+    search
+      .mockResolvedValueOnce(response(mockPosts[0]))
+      .mockRejectedValueOnce(new Error('temporarily offline'))
+      .mockResolvedValueOnce(response(mockPosts[1]));
+    renderWithProviders(<BlogListPage />);
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'model' } });
+    expect(await screen.findByText('11 blog.searchResults')).toBeInTheDocument();
+    const next = screen.getByRole('button', { name: /blog.nextPage/ });
+    fireEvent.click(next);
+    expect(await screen.findByRole('alert')).toHaveTextContent('blogErrors.fetchPostsFailed');
+    expect(next).toBeEnabled();
+    fireEvent.click(next);
+    await waitFor(() => expect(next).toBeDisabled());
+    expect(search).toHaveBeenLastCalledWith('model', 'en', 2);
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /blog.previousPage/ })).toBeEnabled();
   });
 
   it('renders search input', () => {
@@ -531,6 +612,13 @@ describe('BlogSearch', () => {
     });
   });
 
+  it('retains valid suggestions when stored history includes a non-string entry', () => {
+    localStorage.setItem('recentSearches', JSON.stringify(['React', { term: 'old' }]));
+    renderWithProviders(<BlogSearch />);
+    fireEvent.focus(screen.getByRole('textbox'));
+    expect(screen.getByRole('button', { name: 'React' })).toBeInTheDocument();
+  });
+
   it('handles invalid JSON in localStorage gracefully', () => {
     localStorage.setItem('recentSearches', 'invalid-json');
 
@@ -803,7 +891,7 @@ describe('BlogSearch', () => {
       target: { value: 'gradient' },
     });
     await waitFor(() => {
-      expect(api.searchBlogPosts).toHaveBeenCalledWith('gradient', 'en');
+      expect(api.searchBlogPosts).toHaveBeenCalledWith('gradient', 'en', 1);
     });
   });
 

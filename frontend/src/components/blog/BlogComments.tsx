@@ -1,4 +1,4 @@
-import React, { useState, useEffect, memo, useCallback } from 'react';
+import React, { useState, useEffect, memo, useCallback, useRef } from 'react';
 import { MessageCircle, Send, User, Calendar, ThumbsUp, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
@@ -45,17 +45,20 @@ const ReplyItem: React.FC<ReplyItemProps> = memo(({ reply, formatCommentDate, on
 ));
 ReplyItem.displayName = 'ReplyItem';
 
+type SubmissionStatus = 'pending' | 'failed';
+
 interface CommentItemProps {
   comment: BlogComment;
   postId: string | number;
   replyTo: number | null;
   replyContent: string;
+  submissionStatus?: SubmissionStatus;
   formatCommentDate: (dateString: string) => string;
   onLike: (commentId: number) => void;
   onDelete: (commentId: number) => void;
   isAdmin: boolean;
   setReplyTo: (id: number | null) => void;
-  setReplyContent: (content: string) => void;
+  setReplyContent: (id: number, content: string) => void;
   onSubmitReply: (commentId: number) => void;
   t: TFunction;
 }
@@ -66,6 +69,7 @@ const CommentItem: React.FC<CommentItemProps> = memo(
     postId,
     replyTo,
     replyContent,
+    submissionStatus,
     formatCommentDate,
     onLike,
     onDelete,
@@ -123,13 +127,15 @@ const CommentItem: React.FC<CommentItemProps> = memo(
             <div className="mt-4 ml-4 p-3 bg-gray-50 dark:bg-gray-700/50 rounded">
               <textarea
                 value={replyContent}
-                onChange={(e) => setReplyContent(e.target.value)}
+                onChange={(e) => setReplyContent(comment.id, e.target.value)}
                 placeholder={t('blog.replyPlaceholder')}
                 rows={2}
                 className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-blue-500 mb-2"
               />
+              {submissionStatus === 'failed' && <p role="alert">{t('blog.commentSubmitFailed')}</p>}
               <div className="flex space-x-2">
                 <button
+                  disabled={submissionStatus === 'pending'}
                   onClick={() => onSubmitReply(comment.id)}
                   className="px-3 py-1 bg-blue-600 text-white rounded hover:bg-blue-700 text-sm"
                 >
@@ -138,7 +144,7 @@ const CommentItem: React.FC<CommentItemProps> = memo(
                 <button
                   onClick={() => {
                     setReplyTo(null);
-                    setReplyContent('');
+                    setReplyContent(comment.id, '');
                   }}
                   className="px-3 py-1 bg-gray-300 dark:bg-gray-600 text-gray-700 dark:text-gray-300 rounded hover:bg-gray-400 dark:hover:bg-gray-500 text-sm"
                 >
@@ -170,30 +176,64 @@ const CommentItem: React.FC<CommentItemProps> = memo(
 );
 CommentItem.displayName = 'CommentItem';
 
-const BlogComments: React.FC<BlogCommentsProps> = ({ postId }) => {
+function rememberAuthor(name: string) {
+  try {
+    localStorage.setItem('commentAuthorName', name);
+  } catch (error) {
+    logger.debug('Comment author storage unavailable:', error);
+  }
+}
+
+const PostComments: React.FC<BlogCommentsProps> = ({ postId }) => {
   const { t, i18n } = useTranslation();
   const { user } = useAuth();
   const isAdmin = user?.role === 'admin';
   const [comments, setComments] = useState<BlogComment[]>([]);
-  const [newComment, setNewComment] = useState('');
+  const [newComment, setNewComment] = useState({ content: '' });
+  const [submissions, setSubmissions] = useState<Partial<Record<string, SubmissionStatus>>>({});
   const [authorName, setAuthorName] = useState('');
-  const [replyTo, setReplyTo] = useState<number | null>(null);
-  const [replyContent, setReplyContent] = useState('');
+  const [replies, setReplies] = useState<{
+    active: number | null;
+    drafts: Record<number, { content: string } | undefined>;
+  }>({ active: null, drafts: {} });
+
+  const setReplyTo = useCallback((active: number | null) => {
+    setReplies((state) => ({ ...state, active }));
+  }, []);
+
+  const setReplyContent = useCallback((id: number, content: string) => {
+    setReplies((state) => {
+      const drafts = { ...state.drafts };
+      if (content) drafts[id] = { content };
+      else delete drafts[id];
+      return { ...state, drafts };
+    });
+  }, []);
 
   // Load saved author name
   useEffect(() => {
-    const savedName = localStorage.getItem('commentAuthorName');
-    if (savedName) setAuthorName(savedName);
+    try {
+      const savedName = localStorage.getItem('commentAuthorName');
+      if (savedName) setAuthorName(savedName);
+    } catch (error) {
+      logger.debug('Comment author storage unavailable:', error);
+    }
   }, []);
 
-  // Fetch comments from API
+  const [listStatus, setListStatus] = useState<'loading' | 'ready' | 'failed'>('loading');
+  const latestRead = useRef(0);
   const fetchComments = useCallback(async () => {
+    const read = ++latestRead.current;
+    setListStatus('loading');
     try {
       const response = await api.getComments(postId);
+      if (read !== latestRead.current) return;
       setComments(response.data);
+      setListStatus('ready');
     } catch (error) {
+      if (read !== latestRead.current) return;
       logger.error('Failed to load comments:', error);
-      setComments([]);
+      setListStatus('failed');
     }
   }, [postId]);
 
@@ -201,38 +241,44 @@ const BlogComments: React.FC<BlogCommentsProps> = ({ postId }) => {
     fetchComments();
   }, [fetchComments]);
 
-  // Add new comment
-  const handleSubmitComment = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newComment.trim() || !authorName.trim()) return;
+  const submitComment = async (parent?: number) => {
+    const key = parent ?? 'comment';
+    const draft = parent === undefined ? newComment : replies.drafts[parent];
+    if (submissions[key] === 'pending' || !draft?.content.trim() || !authorName.trim()) return;
 
+    setSubmissions((state) => ({ ...state, [key]: 'pending' as const }));
     try {
-      localStorage.setItem('commentAuthorName', authorName);
-      await api.createComment(postId, { author_name: authorName, content: newComment });
-      setNewComment('');
-      fetchComments();
-    } catch (error) {
-      logger.error('Failed to create comment:', error);
-    }
-  };
-
-  // Add reply
-  const handleSubmitReply = async (commentId: number) => {
-    if (!replyContent.trim() || !authorName.trim()) return;
-
-    try {
-      localStorage.setItem('commentAuthorName', authorName);
       await api.createComment(postId, {
         author_name: authorName,
-        content: replyContent,
-        parent: commentId,
+        content: draft.content,
+        ...(parent === undefined ? {} : { parent }),
       });
-      setReplyTo(null);
-      setReplyContent('');
-      fetchComments();
     } catch (error) {
-      logger.error('Failed to create reply:', error);
+      logger.error(
+        parent === undefined ? 'Failed to create comment:' : 'Failed to create reply:',
+        error
+      );
+      setSubmissions((state) => ({ ...state, [key]: 'failed' as const }));
+      return;
     }
+
+    setSubmissions((state) => {
+      const next = { ...state };
+      delete next[key];
+      return next;
+    });
+    rememberAuthor(authorName);
+    if (parent === undefined) {
+      setNewComment((current) => (current === draft ? { content: '' } : current));
+    } else {
+      setReplies((state) => {
+        if (state.drafts[parent] !== draft) return state;
+        const drafts = { ...state.drafts };
+        delete drafts[parent];
+        return { active: state.active === parent ? null : state.active, drafts };
+      });
+    }
+    fetchComments();
   };
 
   // Toggle like on comment
@@ -278,7 +324,10 @@ const BlogComments: React.FC<BlogCommentsProps> = ({ postId }) => {
 
       {/* Comment form */}
       <form
-        onSubmit={handleSubmitComment}
+        onSubmit={(event) => {
+          event.preventDefault();
+          void submitComment();
+        }}
         className="mb-8 p-4 bg-gray-50 dark:bg-gray-800 rounded-lg"
       >
         <div className="mb-4">
@@ -293,15 +342,17 @@ const BlogComments: React.FC<BlogCommentsProps> = ({ postId }) => {
         </div>
         <div className="mb-4">
           <textarea
-            value={newComment}
-            onChange={(e) => setNewComment(e.target.value)}
+            value={newComment.content}
+            onChange={(e) => setNewComment({ content: e.target.value })}
             placeholder={t('blog.commentPlaceholder')}
             rows={3}
             className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-blue-500"
             required
           />
         </div>
+        {submissions.comment === 'failed' && <p role="alert">{t('blog.commentSubmitFailed')}</p>}
         <button
+          disabled={submissions.comment === 'pending'}
           type="submit"
           className="flex items-center px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
         >
@@ -317,21 +368,30 @@ const BlogComments: React.FC<BlogCommentsProps> = ({ postId }) => {
             key={comment.id}
             comment={comment}
             postId={postId}
-            replyTo={replyTo}
-            replyContent={replyContent}
+            replyTo={replies.active}
+            replyContent={replies.drafts[comment.id]?.content ?? ''}
             formatCommentDate={formatCommentDate}
             onLike={handleLikeComment}
             onDelete={handleDeleteComment}
             isAdmin={isAdmin}
             setReplyTo={setReplyTo}
             setReplyContent={setReplyContent}
-            onSubmitReply={handleSubmitReply}
+            submissionStatus={submissions[comment.id]}
+            onSubmitReply={submitComment}
             t={t}
           />
         ))}
       </div>
 
-      {comments.length === 0 && (
+      {listStatus === 'failed' && (
+        <div className="text-center py-4">
+          <p role="alert">{t('blog.commentLoadFailed')}</p>
+          <button onClick={fetchComments} className="mt-2 underline">
+            {t('errorBoundary.retry')}
+          </button>
+        </div>
+      )}
+      {listStatus === 'ready' && comments.length === 0 && (
         <p className="text-center text-gray-500 dark:text-gray-400 py-8">
           {t('blog.noCommentsYet')}
         </p>
@@ -339,5 +399,9 @@ const BlogComments: React.FC<BlogCommentsProps> = ({ postId }) => {
     </div>
   );
 };
+
+const BlogComments: React.FC<BlogCommentsProps> = ({ postId }) => (
+  <PostComments key={postId} postId={postId} />
+);
 
 export default memo(BlogComments);

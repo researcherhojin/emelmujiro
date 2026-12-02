@@ -273,6 +273,14 @@ describe('BlogListPage', () => {
     expect(screen.queryAllByTestId('blog-card')).toHaveLength(0);
   });
 
+  it('hides ordinary pagination when a search returns one result', () => {
+    mockBlogContext.posts = makePosts(3);
+    mockBlogContext.totalPages = 4;
+    renderPage();
+    act(() => capturedOnSearch?.([mockBlogContext.posts[0]]));
+    expect(screen.queryByText('blog.nextPage')).not.toBeInTheDocument();
+  });
+
   it('shows no results message when search returns empty results', () => {
     mockBlogContext.posts = makePosts(3) as never[];
     renderPage();
@@ -302,6 +310,28 @@ describe('BlogListPage', () => {
       });
     });
 
+    it('shows the list failure without claiming the category is empty', async () => {
+      mockBlogContext.error = 'List unavailable';
+      renderPage();
+      fireEvent.click(await screen.findByText('AI'));
+
+      expect(screen.getByText('List unavailable')).toBeInTheDocument();
+      expect(screen.queryByText('blog.noSearchResults')).not.toBeInTheDocument();
+    });
+
+    it('shows the list failure only after successful search results are cleared', async () => {
+      mockBlogContext.error = 'List unavailable';
+      renderPage();
+      await screen.findByText('AI');
+      act(() => capturedOnSearch?.(makePosts(1)));
+
+      expect(screen.getByTestId('blog-card-featured')).toBeInTheDocument();
+      expect(screen.queryByText('List unavailable')).not.toBeInTheDocument();
+
+      act(() => capturedOnSearch?.(mockBlogContext.posts));
+      expect(screen.getByText('List unavailable')).toBeInTheDocument();
+    });
+
     it('fetches and displays category tabs', async () => {
       mockBlogContext.posts = makePosts(4) as never[];
       renderPage();
@@ -311,18 +341,17 @@ describe('BlogListPage', () => {
       expect(screen.getByText('blog.allCategories')).toBeInTheDocument();
     });
 
-    it('filters posts by selected category', async () => {
-      mockBlogContext.posts = makePosts(4) as never[];
+    it('requests category pages even when the current list contains no matches', async () => {
+      mockBlogContext.posts = makePosts(1, 'ml');
+      mockBlogContext.totalPages = 2;
       renderPage();
-
-      const aiButton = await screen.findByText('AI');
-      act(() => {
-        fireEvent.click(aiButton);
-      });
-
-      // Only posts with category 'ai' should be shown
-      const cards = screen.getAllByTestId(/blog-card/);
-      expect(cards.length).toBeLessThan(4);
+      fireEvent.click(await screen.findByText('AI'));
+      expect(screen.getByRole('button', { name: /AI/, pressed: true })).toBeInTheDocument();
+      expect(mockFetchPosts).toHaveBeenLastCalledWith(1, 'ai');
+      fireEvent.click(screen.getByText('blog.nextPage'));
+      expect(mockFetchPosts).toHaveBeenLastCalledWith(2, 'ai');
+      fireEvent.click(screen.getByText('blog.allCategories'));
+      expect(mockFetchPosts).toHaveBeenLastCalledWith(1);
     });
 
     it('shows all posts when "all" tab clicked', async () => {

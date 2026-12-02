@@ -3,26 +3,37 @@ import { Search, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { BlogPost } from '../../types';
 import { useBlog } from '../../contexts/BlogContext';
-import { api } from '../../services/api';
+import { api, SEARCH_PAGE_SIZE } from '../../services/api';
 import { localizePost } from '../../utils/localizePost';
 import logger from '../../utils/logger';
 
+export interface SearchPagination {
+  page: number;
+  total: number;
+  goTo: (page: number) => void;
+}
+
 interface BlogSearchProps {
+  onPaginationChange?: (pagination: SearchPagination | null) => void;
   onSearch?: (results: BlogPost[]) => void;
 }
 
-const BlogSearch: React.FC<BlogSearchProps> = ({ onSearch }) => {
+const BlogSearch: React.FC<BlogSearchProps> = ({ onSearch, onPaginationChange }) => {
   const { t, i18n } = useTranslation();
   const { posts } = useBlog();
   const [searchTerm, setSearchTerm] = useState('');
-  const [searchResults, setSearchResults] = useState<BlogPost[]>([]);
+  const [resultCount, setResultCount] = useState<number | null>(null);
+  const [pageError, setPageError] = useState(false);
   const [recentSearches, setRecentSearches] = useState<string[]>([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
   const blurTimerRef = useRef<ReturnType<typeof setTimeout>>(null);
 
-  // Cleanup blur timer on unmount
+  const latestSearch = useRef<symbol | null>(null);
+
   useEffect(() => {
     return () => {
+      latestSearch.current = null;
       if (blurTimerRef.current) {
         clearTimeout(blurTimerRef.current);
       }
@@ -36,7 +47,9 @@ const BlogSearch: React.FC<BlogSearchProps> = ({ onSearch }) => {
       if (saved) {
         const searches = JSON.parse(saved);
         if (Array.isArray(searches)) {
-          setRecentSearches(searches);
+          setRecentSearches(
+            searches.filter((term) => typeof term === 'string' && term.trim()).slice(0, 5)
+          );
         }
       }
     } catch (error) {
@@ -55,24 +68,42 @@ const BlogSearch: React.FC<BlogSearchProps> = ({ onSearch }) => {
 
   // Search function - try API first, fallback to local search
   const performSearch = useCallback(
-    async (term: string) => {
+    async (term: string, page = 1, newQuery = true) => {
+      const request = Symbol();
+      latestSearch.current = request;
+      setPageError(false);
+      if (newQuery) {
+        setResultCount(null);
+        onPaginationChange?.(term.trim() ? { page: 1, total: 1, goTo: () => {} } : null);
+      }
       if (!term.trim()) {
-        setSearchResults([]);
         if (onSearch) onSearch(posts);
         return;
       }
 
       try {
         // Try API search first
-        const response = await api.searchBlogPosts(term, i18n.language);
+        const response = await api.searchBlogPosts(term, i18n.language, page);
+        if (request !== latestSearch.current) return;
         if (response.data && response.data.results) {
           const results = response.data.results;
-          setSearchResults(results);
+          setResultCount(response.data.count);
+          onPaginationChange?.({
+            page,
+            total: Math.ceil(response.data.count / SEARCH_PAGE_SIZE),
+            goTo: (target) => performSearch(term, target, false),
+          });
           if (onSearch) onSearch(results);
           return;
         }
       } catch (error) {
+        if (request !== latestSearch.current) return;
         logger.warn('API search failed, using local search:', error);
+      }
+
+      if (!newQuery) {
+        setPageError(true);
+        return;
       }
 
       // Fallback to local search: the Korean fields, plus the view the
@@ -89,10 +120,10 @@ const BlogSearch: React.FC<BlogSearchProps> = ({ onSearch }) => {
         (post) => matches(post) || matches(localizePost(post, i18n.language))
       );
 
-      setSearchResults(results);
+      setResultCount(results.length);
       if (onSearch) onSearch(results);
     },
-    [posts, onSearch, i18n.language]
+    [posts, onSearch, onPaginationChange, i18n.language]
   );
 
   // Handle search input change
@@ -114,8 +145,8 @@ const BlogSearch: React.FC<BlogSearchProps> = ({ onSearch }) => {
   // Clear search
   const clearSearch = () => {
     setSearchTerm('');
-    setSearchResults([]);
-    if (onSearch) onSearch(posts);
+    performSearch('');
+    inputRef.current?.focus();
   };
 
   // Apply recent search
@@ -137,6 +168,7 @@ const BlogSearch: React.FC<BlogSearchProps> = ({ onSearch }) => {
         <div className="relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
           <input
+            ref={inputRef}
             type="text"
             value={searchTerm}
             onChange={handleSearchChange}
@@ -152,6 +184,7 @@ const BlogSearch: React.FC<BlogSearchProps> = ({ onSearch }) => {
             <button
               type="button"
               onClick={clearSearch}
+              aria-label={t('blog.clearSearch')}
               className="absolute right-3 top-1/2 -translate-y-1/2"
             >
               <X className="w-5 h-5 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300" />
@@ -189,10 +222,11 @@ const BlogSearch: React.FC<BlogSearchProps> = ({ onSearch }) => {
       )}
 
       {/* Search results info */}
-      {searchTerm && (
+      {pageError && <p role="alert">{t('blogErrors.fetchPostsFailed')}</p>}
+      {searchTerm && resultCount !== null && (
         <div className="mt-2 text-sm text-gray-600 dark:text-gray-400">
-          {searchResults.length > 0 ? (
-            <span>{t('blog.searchResults', { count: searchResults.length })}</span>
+          {resultCount > 0 ? (
+            <span>{t('blog.searchResults', { count: resultCount })}</span>
           ) : (
             <span>{t('blog.noSearchResults')}</span>
           )}

@@ -102,7 +102,7 @@ const Navbar: React.FC = memo(() => {
                 <span className="relative">
                   {item.label}
                   <span
-                    className={`absolute -bottom-2 left-0 right-0 h-[2px] bg-gray-900 dark:bg-white transition-transform duration-200 origin-left ${
+                    className={`absolute -bottom-2 left-0 right-0 h-0.5 bg-gray-900 dark:bg-white transition-transform duration-200 origin-left ${
                       isActive(item.path) ? 'scale-x-100' : 'scale-x-0 hover:scale-x-100'
                     }`}
                   />

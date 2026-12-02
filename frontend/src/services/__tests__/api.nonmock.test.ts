@@ -133,9 +133,9 @@ describe('API Service - Non-Mock Mode (real axios paths)', () => {
   describe('Blog Read Operations (non-mock)', () => {
     it('should call axios.get for getBlogPosts', async () => {
       const { api } = await import('../api');
-      await api.getBlogPosts(2, 10);
+      await api.getBlogPosts(2, 10, 'ai');
       expect(mockGet).toHaveBeenCalledWith('blog-posts/', {
-        params: { page: 2, page_size: 10 },
+        params: { page: 2, page_size: 10, category: 'ai' },
       });
     });
 
@@ -157,19 +157,19 @@ describe('API Service - Non-Mock Mode (real axios paths)', () => {
       const { api } = await import('../api');
       await api.searchBlogPosts('react');
       expect(mockGet).toHaveBeenCalledWith('blog-posts/', {
-        params: { search: 'react' },
+        params: { page: 1, page_size: 10, search: 'react' },
       });
     });
 
     it('sends lang=en with searchBlogPosts only on an English route', async () => {
       const { api } = await import('../api');
-      await api.searchBlogPosts('react', 'en');
+      await api.searchBlogPosts('react', 'en', 2);
       expect(mockGet).toHaveBeenLastCalledWith('blog-posts/', {
-        params: { search: 'react', lang: 'en' },
+        params: { page: 2, page_size: 10, search: 'react', lang: 'en' },
       });
       await api.searchBlogPosts('react', 'ko');
       expect(mockGet).toHaveBeenLastCalledWith('blog-posts/', {
-        params: { search: 'react' },
+        params: { page: 1, page_size: 10, search: 'react' },
       });
     });
 

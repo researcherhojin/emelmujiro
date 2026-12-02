@@ -1,4 +1,12 @@
-import React, { createContext, useContext, useState, ReactNode, useCallback, useMemo } from 'react';
+import React, {
+  createContext,
+  useContext,
+  useState,
+  ReactNode,
+  useCallback,
+  useRef,
+  useMemo,
+} from 'react';
 import { api } from '../services/api';
 import { getEnvVar } from '../config/env';
 import i18n from '../i18n';
@@ -15,7 +23,7 @@ interface BlogContextType {
   notFound: boolean;
   totalPages: number;
   currentPage: number;
-  fetchPosts: (page?: number) => Promise<void>;
+  fetchPosts: (page?: number, category?: string) => Promise<void>;
   fetchPostById: (id: string | number) => Promise<void>;
   clearCurrentPost: () => void;
 }
@@ -35,13 +43,18 @@ export const BlogProvider: React.FC<BlogProviderProps> = ({ children }) => {
   const [totalPages, setTotalPages] = useState(1);
   const [currentPage, setCurrentPage] = useState(1);
 
-  const fetchPosts = useCallback(async (page: number = 1) => {
+  const activeRequest = useRef<{ kind: 'list' | 'detail' } | null>(null);
+  const fetchPosts = useCallback(async (page: number = 1, category?: string) => {
+    const request = { kind: 'list' } as const;
+    activeRequest.current = request;
     setLoading(true);
     setError(null);
     try {
-      // Try API call first
-      const response = await api.getBlogPosts(page);
-      const postsPerPage = Number(getEnvVar('POSTS_PER_PAGE')) || 10;
+      const configuredSize = Number(getEnvVar('POSTS_PER_PAGE'));
+      const postsPerPage =
+        Number.isInteger(configuredSize) && configuredSize > 0 ? Math.min(configuredSize, 100) : 6;
+      const response = await api.getBlogPosts(page, postsPerPage, category);
+      if (request !== activeRequest.current) return;
 
       if (response.data && response.data.results) {
         setPosts(response.data.results);
@@ -53,21 +66,27 @@ export const BlogProvider: React.FC<BlogProviderProps> = ({ children }) => {
         setCurrentPage(1);
       }
     } catch (err) {
+      if (request !== activeRequest.current) return;
       logger.warn('API call failed:', err instanceof Error ? err.message : 'Unknown error');
       setError(i18n.t('blogErrors.fetchPostsFailed'));
+      setCurrentPage(1);
+      setTotalPages(1);
       setPosts([]);
     } finally {
-      setLoading(false);
+      if (request === activeRequest.current) setLoading(false);
     }
   }, []);
 
   const fetchPostById = useCallback(async (id: string | number) => {
+    const request = { kind: 'detail' } as const;
+    activeRequest.current = request;
     setLoading(true);
     setError(null);
     setNotFound(false);
     try {
       // Try API call first
       const response = await api.getBlogPost(id);
+      if (request !== activeRequest.current) return;
       if (response.data) {
         setCurrentPost(response.data);
       } else {
@@ -75,16 +94,23 @@ export const BlogProvider: React.FC<BlogProviderProps> = ({ children }) => {
         setCurrentPost(null);
       }
     } catch (err) {
+      if (request !== activeRequest.current) return;
       logger.warn('API call failed:', err instanceof Error ? err.message : 'Unknown error');
       setError(i18n.t('blogErrors.fetchPostFailed'));
       setNotFound((err as { response?: { status?: number } })?.response?.status === 404);
       setCurrentPost(null);
     } finally {
-      setLoading(false);
+      if (request === activeRequest.current) setLoading(false);
     }
   }, []);
 
   const clearCurrentPost = useCallback(() => {
+    if (activeRequest.current?.kind === 'detail') {
+      activeRequest.current = null;
+      setLoading(false);
+      setError(null);
+    }
+    setNotFound(false);
     setCurrentPost(null);
   }, []);
 

@@ -227,6 +227,9 @@ describe('BlogEditor Component', () => {
       await waitFor(() => {
         expect(screen.getByRole('alert')).toHaveTextContent('Post saved');
       });
+      expect(saveButton).toBeDisabled();
+      fireEvent.click(saveButton);
+      expect(mockCreateBlogPost).toHaveBeenCalledTimes(1);
     });
 
     it('navigates to /blog after 500ms timeout on successful save (line 159)', async () => {
@@ -294,12 +297,16 @@ describe('BlogEditor Component', () => {
       // Editor is visible initially
       expect(screen.getByTestId('tiptap-editor')).toBeInTheDocument();
 
+      const originalEditor = screen.getByTestId('tiptap-editor');
       // Click preview button
       const previewBtn = screen.getByText('blogEditor.preview');
       fireEvent.click(previewBtn);
 
       // Editor should be hidden, preview shown
-      expect(screen.queryByTestId('tiptap-editor')).not.toBeInTheDocument();
+      expect(screen.getByTestId('tiptap-editor')).not.toBeVisible();
+      fireEvent.click(screen.getByText('blogEditor.editor'));
+      expect(screen.getByTestId('tiptap-editor')).toBe(originalEditor);
+      expect(originalEditor).toBeVisible();
     });
 
     it('shows image and description in preview when set', () => {
@@ -329,7 +336,7 @@ describe('BlogEditor Component', () => {
       expect(img).toHaveAttribute('src', 'https://example.com/image.jpg');
 
       // Description should be rendered
-      expect(screen.getByText('A description')).toBeInTheDocument();
+      expect(screen.getByText('A description', { selector: 'p' })).toBeInTheDocument();
     });
 
     it('does not show image or description in preview when empty', () => {
@@ -480,7 +487,7 @@ describe('BlogEditor Component', () => {
       });
     });
 
-    it('shows error toast when loading post fails in edit mode', async () => {
+    it('offers a retry before editing a post that failed to load', async () => {
       mockParams = { id: '99' };
       mockGetBlogPost.mockRejectedValueOnce(new Error('Not found'));
 
@@ -489,6 +496,10 @@ describe('BlogEditor Component', () => {
       await waitFor(() => {
         expect(screen.getByRole('alert')).toHaveTextContent('Failed to load post');
       });
+      expect(screen.queryByTestId('tiptap-editor')).not.toBeInTheDocument();
+      mockGetBlogPost.mockResolvedValueOnce({ data: { title: 'Recovered draft' } });
+      fireEvent.click(screen.getByText('errorBoundary.retry'));
+      expect(await screen.findByDisplayValue('Recovered draft')).toBeVisible();
     });
 
     it('falls back to content when content_html is empty', async () => {
@@ -513,6 +524,8 @@ describe('BlogEditor Component', () => {
       });
 
       expect(mockGetBlogPost).toHaveBeenCalledWith('60');
+      fireEvent.click(screen.getByText('blogEditor.preview'));
+      expect(screen.getByText('Only plain text here')).toBeVisible();
     });
 
     it('falls back to empty string when both content_html and content are empty', async () => {

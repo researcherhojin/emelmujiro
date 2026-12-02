@@ -1,5 +1,6 @@
 import { useRef, useEffect, useCallback } from 'react';
 import { useNavigate, useLocation } from 'react-router';
+import { useLocalizedPath, stripLangPrefix } from './useLocalizedPath';
 
 /**
  * Hook for scrolling to a section by ID, with cross-page navigation support.
@@ -8,6 +9,7 @@ import { useNavigate, useLocation } from 'react-router';
 export const useScrollToSection = () => {
   const navigate = useNavigate();
   const location = useLocation();
+  const { localizedPath } = useLocalizedPath();
   const scrollTimerRef = useRef<ReturnType<typeof setTimeout>>(null);
 
   useEffect(() => {
@@ -18,8 +20,8 @@ export const useScrollToSection = () => {
 
   const scrollToSection = useCallback(
     (sectionId: string) => {
-      if (location.pathname !== '/') {
-        navigate('/');
+      if (stripLangPrefix(location.pathname) !== '/') {
+        navigate(localizedPath('/'));
         scrollTimerRef.current = setTimeout(() => {
           const element = document.getElementById(sectionId);
           if (element) {
@@ -33,7 +35,7 @@ export const useScrollToSection = () => {
         }
       }
     },
-    [navigate, location.pathname]
+    [navigate, localizedPath, location.pathname]
   );
 
   return scrollToSection;

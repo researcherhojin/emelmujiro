@@ -190,6 +190,13 @@ describe('useLocalizedPath hook', () => {
   });
 
   describe('switchLanguagePath', () => {
+    it('keeps the selected service and fragment when switching language', () => {
+      const { result } = renderHook(() => useLocalizedPath(), {
+        wrapper: createWrapper(['/contact?service=llm-genai#details']),
+      });
+      expect(result.current.switchLanguagePath('en')).toBe('/en/contact?service=llm-genai#details');
+    });
+
     it('switches from Korean to English', () => {
       const { result } = renderHook(() => useLocalizedPath(), {
         wrapper: createWrapper(['/profile']),

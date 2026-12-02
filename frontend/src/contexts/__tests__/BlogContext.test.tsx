@@ -1,4 +1,4 @@
-import { render, screen, waitFor, fireEvent } from '@testing-library/react';
+import { act, render, renderHook, screen, waitFor, fireEvent } from '@testing-library/react';
 import { vi } from 'vitest';
 import { BlogProvider, useBlog } from '../BlogContext';
 import { api } from '../../services/api';
@@ -84,6 +84,39 @@ describe('BlogContext', () => {
     expect(screen.getByTestId('total-pages')).toHaveTextContent('1');
   });
 
+  test('retains the latest category when earlier requests finish later', async () => {
+    let resolveFirst!: (response: unknown) => void;
+    let rejectSecond!: (error: Error) => void;
+    mockedApi.getBlogPosts
+      .mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            resolveFirst = resolve;
+          })
+      )
+      .mockImplementationOnce(
+        () =>
+          new Promise((_, reject) => {
+            rejectSecond = reject;
+          })
+      )
+      .mockResolvedValueOnce({ data: { count: 7, results: [{ title: 'Current category' }] } });
+    const { result } = renderHook(() => useBlog(), { wrapper: BlogProvider });
+    await act(async () => {
+      const first = result.current.fetchPosts(1, 'ai');
+      const second = result.current.fetchPosts(1, 'ml');
+      await result.current.fetchPosts(2, 'cv');
+      resolveFirst({ data: { count: 0, results: [] } });
+      rejectSecond(new Error('late failure'));
+      await Promise.all([first, second]);
+    });
+    expect(mockedApi.getBlogPosts).toHaveBeenLastCalledWith(2, 6, 'cv');
+    expect(result.current.posts[0].title).toBe('Current category');
+    expect(result.current.currentPage).toBe(2);
+    expect(result.current.totalPages).toBe(2);
+    expect(result.current.error).toBeNull();
+  });
+
   test('fetches posts successfully', async () => {
     const mockPosts: BlogPost[] = [
       {
@@ -149,7 +182,7 @@ describe('BlogContext', () => {
 
     expect(screen.getByTestId('total-pages')).toHaveTextContent('1'); // 2 posts / 6 per page = 1 page
 
-    expect(mockedApi.getBlogPosts).toHaveBeenCalledWith(1);
+    expect(mockedApi.getBlogPosts).toHaveBeenCalledWith(1, 6, undefined);
   });
 
   test('handles fetch error', async () => {
@@ -327,6 +360,55 @@ describe('BlogContext', () => {
     await waitFor(() => {
       expect(screen.getByTestId('total-pages')).toHaveTextContent('3');
     });
+  });
+
+  test('ignores a late 404 after opening another post', async () => {
+    let rejectMissing!: (error: unknown) => void;
+    const missing = new Promise<never>((_, reject) => {
+      rejectMissing = reject;
+    });
+    mockedApi.getBlogPost
+      .mockReturnValueOnce(missing)
+      .mockResolvedValueOnce({ data: { slug: 'second' } });
+    const { result } = renderHook(() => useBlog(), { wrapper: BlogProvider });
+    await act(async () => {
+      const first = result.current.fetchPostById('first');
+      await result.current.fetchPostById('second');
+      rejectMissing({ response: { status: 404 } });
+      await first;
+    });
+    expect(result.current.currentPost?.slug).toBe('second');
+    expect(result.current.notFound).toBe(false);
+    expect(result.current.error).toBeNull();
+  });
+
+  test('discarded post responses leave a pending list request loading', async () => {
+    let resolveDetail!: (value: unknown) => void;
+    const detail = new Promise<unknown>((resolve) => {
+      resolveDetail = resolve;
+    });
+    let resolveList!: (value: unknown) => void;
+    const list = new Promise<unknown>((resolve) => {
+      resolveList = resolve;
+    });
+    mockedApi.getBlogPost.mockReturnValueOnce(detail);
+    mockedApi.getBlogPosts.mockReturnValueOnce(list);
+    const { result } = renderHook(() => useBlog(), { wrapper: BlogProvider });
+    let pendingList!: Promise<void>;
+    await act(async () => {
+      const first = result.current.fetchPostById('first');
+      result.current.clearCurrentPost();
+      pendingList = result.current.fetchPosts(1);
+      resolveDetail({ data: { slug: 'first' } });
+      await first;
+    });
+    expect(result.current.currentPost).toBeNull();
+    expect(result.current.loading).toBe(true);
+    await act(async () => {
+      resolveList({ data: { results: [], count: 0 } });
+      await pendingList;
+    });
+    expect(result.current.loading).toBe(false);
   });
 
   test('fetchPostById sets currentPost on success', async () => {
@@ -604,9 +686,9 @@ describe('BlogContext', () => {
     expect(screen.getByTestId('total-pages')).toHaveTextContent('2');
   });
 
-  test('uses default postsPerPage (10) when POSTS_PER_PAGE env var is empty', async () => {
+  test('uses default postsPerPage (6) when POSTS_PER_PAGE env var is empty', async () => {
     // Override getEnvVar to return empty string for POSTS_PER_PAGE
-    // so Number('') === 0 (falsy), hitting the || 10 fallback
+    // so Number('') === 0 (falsy), hitting the default size
     mockGetEnvVar.mockImplementation(() => '');
 
     const mockPosts = Array.from({ length: 3 }, (_, i) => ({
@@ -641,8 +723,7 @@ describe('BlogContext', () => {
     fireEvent.click(screen.getByText('Fetch Posts'));
 
     await waitFor(() => {
-      // count=25, postsPerPage=10 (fallback), so totalPages = ceil(25/10) = 3
-      expect(screen.getByTestId('total-pages')).toHaveTextContent('3');
+      expect(screen.getByTestId('total-pages')).toHaveTextContent('5');
     });
 
     // Restore original mock behavior

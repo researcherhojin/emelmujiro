@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { ChevronLeft, ChevronRight, Construction } from 'lucide-react';
 import SEOHelmet from '../common/SEOHelmet';
 import BlogCard from './BlogCard';
-import BlogSearch from './BlogSearch';
+import BlogSearch, { type SearchPagination } from './BlogSearch';
 import { useBlog } from '../../contexts/BlogContext';
 import { api } from '../../services/api';
 import { BlogCategory, BlogPost } from '../../types';
@@ -12,14 +12,22 @@ import logger from '../../utils/logger';
 const BlogListPage: React.FC = memo(() => {
   const { t } = useTranslation();
   const { posts, loading, error, totalPages, currentPage, fetchPosts } = useBlog();
-  const [filteredPosts, setFilteredPosts] = useState<BlogPost[]>([]);
+  const [searchResults, setSearchResults] = useState<BlogPost[] | null>(null);
+  const [searchPagination, setSearchPagination] = useState<SearchPagination | null>(null);
+  const [searchKey, setSearchKey] = useState(0);
   const [categories, setCategories] = useState<BlogCategory[]>([]);
   const [activeCategory, setActiveCategory] = useState<string>('all');
-  const [isSearchActive, setIsSearchActive] = useState(false);
+  const isSearchActive = searchResults !== null;
+  const filteredPosts = searchResults ?? posts;
+  const fetchListPage = useCallback(
+    (page: number) =>
+      activeCategory === 'all' ? fetchPosts(page) : fetchPosts(page, activeCategory),
+    [activeCategory, fetchPosts]
+  );
 
   useEffect(() => {
-    fetchPosts(1);
-  }, [fetchPosts]);
+    fetchListPage(1);
+  }, [fetchListPage]);
 
   // Fetch categories from API
   useEffect(() => {
@@ -34,34 +42,29 @@ const BlogListPage: React.FC = memo(() => {
     fetchCategories();
   }, []);
 
-  // Apply category filter only when search is not active
-  useEffect(() => {
-    if (isSearchActive) return;
-    if (activeCategory === 'all') {
-      setFilteredPosts(posts);
-    } else {
-      setFilteredPosts(posts.filter((p) => p.category === activeCategory));
-    }
-  }, [posts, activeCategory, isSearchActive]);
-
   const handleSearch = useCallback(
     (results: BlogPost[]) => {
       if (results === posts) {
         // Search cleared — revert to category filter
-        setIsSearchActive(false);
+        setSearchResults(null);
       } else {
-        setIsSearchActive(true);
         setActiveCategory('all');
-        setFilteredPosts(results);
+        setSearchResults(results);
       }
     },
     [posts]
   );
 
-  const handleCategoryChange = useCallback((slug: string) => {
-    setIsSearchActive(false);
-    setActiveCategory(slug);
-  }, []);
+  const handleCategoryChange = useCallback(
+    (slug: string) => {
+      setSearchResults(null);
+      if (slug === activeCategory) fetchListPage(1);
+      setActiveCategory(slug);
+      setSearchPagination(null);
+      setSearchKey((key) => key + 1);
+    },
+    [activeCategory, fetchListPage]
+  );
 
   // Single click handler for the category filter row. Reads the target slug
   // from the button's data-slug attribute instead of an inline arrow closure
@@ -77,11 +80,15 @@ const BlogListPage: React.FC = memo(() => {
 
   const handlePageChange = useCallback(
     (page: number) => {
-      fetchPosts(page);
+      if (searchPagination) searchPagination.goTo(page);
+      else fetchListPage(page);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     },
-    [fetchPosts]
+    [fetchListPage, searchPagination]
   );
+
+  const pageNumber = searchPagination?.page ?? currentPage;
+  const pageCount = searchPagination?.total ?? (isSearchActive ? 1 : totalPages);
 
   const featuredPost = filteredPosts.length > 0 ? filteredPosts[0] : null;
   const remainingPosts = filteredPosts.length > 1 ? filteredPosts.slice(1) : [];
@@ -110,7 +117,7 @@ const BlogListPage: React.FC = memo(() => {
         <section className="py-20 px-4 sm:px-6 lg:px-8 bg-gray-50 dark:bg-gray-950">
           <div className="max-w-7xl mx-auto">
             {/* Error */}
-            {error && (
+            {error && !isSearchActive && (
               <div className="text-center text-red-700 dark:text-red-300 mb-12 text-sm">
                 {error}
               </div>
@@ -120,11 +127,18 @@ const BlogListPage: React.FC = memo(() => {
                 state so async posts/categories arrival doesn't insert content above
                 the posts grid (was a CLS contributor on /insights). Inner blocks
                 still only render when their data exists. */}
-            <div className="min-h-[136px]">
-              {posts.length > 0 && (
+            <div className="min-h-34">
+              {(posts.length > 0 ||
+                activeCategory !== 'all' ||
+                isSearchActive ||
+                categories.length > 0) && (
                 <>
                   <div className="max-w-md mx-auto mb-8">
-                    <BlogSearch onSearch={handleSearch} />
+                    <BlogSearch
+                      key={searchKey}
+                      onSearch={handleSearch}
+                      onPaginationChange={setSearchPagination}
+                    />
                   </div>
 
                   {/* Category Filter Tabs */}
@@ -132,6 +146,7 @@ const BlogListPage: React.FC = memo(() => {
                     <div className="flex flex-wrap justify-center gap-2 mb-16">
                       <button
                         data-slug="all"
+                        aria-pressed={activeCategory === 'all'}
                         onClick={handleCategoryClick}
                         className={`px-4 py-2 text-sm font-medium rounded-full transition-all duration-200 ${
                           activeCategory === 'all'
@@ -145,6 +160,7 @@ const BlogListPage: React.FC = memo(() => {
                         <button
                           key={cat.slug}
                           data-slug={cat.slug}
+                          aria-pressed={activeCategory === cat.slug}
                           onClick={handleCategoryClick}
                           className={`px-4 py-2 text-sm font-medium rounded-full transition-all duration-200 ${
                             activeCategory === cat.slug
@@ -165,7 +181,7 @@ const BlogListPage: React.FC = memo(() => {
             </div>
 
             {/* Posts */}
-            {loading ? (
+            {loading && !isSearchActive ? (
               <div className="space-y-6">
                 {/* Featured skeleton */}
                 <div className="animate-pulse">
@@ -209,14 +225,15 @@ const BlogListPage: React.FC = memo(() => {
                   </div>
                 )}
               </>
-            ) : posts.length > 0 ? (
+            ) : isSearchActive || (activeCategory !== 'all' && !error) ? (
               <div className="text-center py-16">
                 <p className="text-lg text-gray-500 dark:text-gray-400">
                   {t('blog.noSearchResults')}
                 </p>
               </div>
             ) : (
-              !loading && (
+              !loading &&
+              !error && (
                 <div className="text-center py-24">
                   <span className="text-xs font-bold text-gray-500 dark:text-gray-400 tracking-[0.2em] uppercase">
                     {t('blog.comingSoonLabel')}
@@ -236,11 +253,11 @@ const BlogListPage: React.FC = memo(() => {
             )}
 
             {/* Pagination */}
-            {totalPages > 1 && (
+            {pageCount > 1 && (!loading || isSearchActive) && (
               <div className="flex items-center justify-center gap-6 mt-20">
                 <button
-                  onClick={() => handlePageChange(currentPage - 1)}
-                  disabled={currentPage <= 1}
+                  onClick={() => handlePageChange(pageNumber - 1)}
+                  disabled={pageNumber <= 1}
                   className="inline-flex items-center px-6 py-3 text-sm font-bold text-gray-600 dark:text-gray-400 rounded-2xl border-2 border-gray-200 dark:border-gray-700 hover:border-gray-900 dark:hover:border-white disabled:opacity-30 disabled:cursor-not-allowed transition-all duration-300"
                 >
                   <ChevronLeft className="w-4 h-4 mr-1" />
@@ -249,14 +266,14 @@ const BlogListPage: React.FC = memo(() => {
 
                 <span className="text-sm font-bold text-gray-500 dark:text-gray-400 tabular-nums">
                   {t('blog.pageOf', {
-                    current: currentPage,
-                    total: totalPages,
+                    current: pageNumber,
+                    total: pageCount,
                   })}
                 </span>
 
                 <button
-                  onClick={() => handlePageChange(currentPage + 1)}
-                  disabled={currentPage >= totalPages}
+                  onClick={() => handlePageChange(pageNumber + 1)}
+                  disabled={pageNumber >= pageCount}
                   className="inline-flex items-center px-6 py-3 text-sm font-bold text-gray-600 dark:text-gray-400 rounded-2xl border-2 border-gray-200 dark:border-gray-700 hover:border-gray-900 dark:hover:border-white disabled:opacity-30 disabled:cursor-not-allowed transition-all duration-300"
                 >
                   {t('blog.nextPage')}

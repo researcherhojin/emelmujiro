@@ -2,7 +2,7 @@ import React, { useState, memo, useCallback } from 'react';
 import { useNavigate, Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { Mail, Phone, ExternalLink } from 'lucide-react';
-import { getServices } from '../../data/footerData';
+import { getServices, serviceLinks } from '../../data/footerData';
 import { CONTACT_EMAIL } from '../../utils/constants';
 import ServiceModal from './ServiceModal';
 import { useScrollToSection } from '../../hooks/useScrollToSection';
@@ -12,13 +12,6 @@ import { trackServiceOpen, trackProfileClick } from '../../utils/analytics';
 
 const footerLinkStyle =
   'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-all text-base text-left inline-block relative hover:after:w-full after:absolute after:bottom-0 after:left-0 after:h-px after:bg-gray-900 dark:after:bg-white after:w-0 after:transition-all outline-hidden focus:outline-hidden border-none bg-transparent';
-
-const serviceLinks = [
-  { key: 'ai-education', titleKey: 'services.education.title' },
-  { key: 'ai-consulting', titleKey: 'services.consulting.title' },
-  { key: 'llm-genai', titleKey: 'services.llmGenai.title' },
-  { key: 'computer-vision', titleKey: 'services.computerVision.title' },
-] as const;
 
 const Footer: React.FC = memo(() => {
   const { t } = useTranslation();
@@ -51,8 +44,8 @@ const Footer: React.FC = memo(() => {
 
   const handleModalContactClick = useCallback(() => {
     setIsServiceModalOpen(false);
-    navigate(localizedPath('/contact'));
-  }, [navigate, localizedPath]);
+    navigate(localizedPath(`/contact?service=${serviceLinks[selectedServiceIndex].key}`));
+  }, [navigate, localizedPath, selectedServiceIndex]);
 
   const menuLinks = [
     { label: t('common.home'), onClick: () => scrollToSection('hero') },

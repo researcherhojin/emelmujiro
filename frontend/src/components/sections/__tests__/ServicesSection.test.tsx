@@ -140,7 +140,7 @@ describe('ServicesSection Component', () => {
     fireEvent.click(card!);
 
     fireEvent.click(screen.getByText('Contact'));
-    expect(mockNavigate).toHaveBeenCalledWith('/contact');
+    expect(mockNavigate).toHaveBeenCalledWith('/contact?service=ai-education');
     expect(screen.queryByTestId('service-modal')).not.toBeInTheDocument();
   });
 
