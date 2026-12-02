@@ -60,7 +60,15 @@ jobs:
           EXERCISE_ALERT: ${{ inputs.exercise_alert }}
         run: |
           TITLE="Security operations require attention"
-          OPEN=$(gh issue list --repo "$REPO" --state open --search "\"$TITLE\" in:title" --json number,title --jq '.[] | select(.title == "Security operations require attention") | .number')
+          OPEN=$(gh api graphql --paginate -F owner="${REPO%/*}" -F name="${REPO#*/}" -f query='
+            query($owner: String!, $name: String!, $endCursor: String) {
+              repository(owner: $owner, name: $name) {
+                issues(states: OPEN, first: 100, after: $endCursor) {
+                  nodes { number title }
+                  pageInfo { hasNextPage endCursor }
+                }
+              }
+            }' --jq '.data.repository.issues.nodes[] | select(.title == "Security operations require attention") | .number')
           if [ "$RESULT" != success ]; then
             printf 'A scheduled security or backup verification failed, reported findings, or did not produce a fresh result. Inspect the private operational logs. No detailed diagnostics are published here.\n\nRun: %s\n' "$RUN_URL" > /tmp/notice.md
             if [ "$EXERCISE_ALERT" = true ]; then
