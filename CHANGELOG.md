@@ -8,6 +8,8 @@ Retiring the release number is not a statement about API compatibility. `backend
 
 ## Merged since [1.0.0]
 
+- fix(umami): update the builder lock to Terser 5.51.3 for [GHSA-6jpm-p5cq-9q44](https://github.com/advisories/GHSA-6jpm-p5cq-9q44).
+
 - **Contributor documentation.** Clarified which checks the macOS setup runs, listed workspace commands from the repository root, documented coverage tolerances and moved Umami build instructions ahead of dependency patch notes.
 
 - **Service inquiries.** The contact page retains the chosen service across reloads and language changes and uses it as the email subject. Both languages offer an email link above the form and a dialable phone number in the contact details. Closing service details restores keyboard focus to the opener and handles Escape once.
