@@ -108,6 +108,13 @@ describe('ServicesSection Component', () => {
     expect(screen.getByTestId('service-modal')).toBeInTheDocument();
   });
 
+  test('allows Tab to move past a service card without opening it', () => {
+    renderSection();
+    const card = screen.getByText('services.education.title').closest('[role="button"]')!;
+    expect(fireEvent.keyDown(card, { key: 'Tab' })).toBe(true);
+    expect(screen.queryByTestId('service-modal')).not.toBeInTheDocument();
+  });
+
   test('pressing Enter on a service card opens the modal', () => {
     renderSection();
     const card = screen.getByText('services.consulting.title').closest('[role="button"]');

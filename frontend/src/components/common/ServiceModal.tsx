@@ -28,19 +28,16 @@ const ServiceModal: React.FC<ServiceModalProps> = memo(
   ({ isOpen, services, currentIndex, onNavigate, onClose, onContactClick }) => {
     const { t } = useTranslation();
     const closeButtonRef = useRef<HTMLButtonElement>(null);
-    const modalRef = useRef<HTMLDivElement>(null);
 
     const service = services[currentIndex] || null;
     const hasPrev = currentIndex > 0;
     const hasNext = currentIndex < services.length - 1;
 
     const goPrev = useCallback(() => {
-      /* v8 ignore next -- guarded by hasPrev; false branch is no-op */
       if (hasPrev) onNavigate(currentIndex - 1);
     }, [hasPrev, currentIndex, onNavigate]);
 
     const goNext = useCallback(() => {
-      /* v8 ignore next -- guarded by hasNext; false branch is no-op */
       if (hasNext) onNavigate(currentIndex + 1);
     }, [hasNext, currentIndex, onNavigate]);
 
@@ -117,22 +114,18 @@ const ServiceModal: React.FC<ServiceModalProps> = memo(
     }, [isOpen, currentIndex]);
 
     // Focus trapping
-    const handleKeyDown = useCallback((e: React.KeyboardEvent) => {
-      if (e.key !== 'Tab' || !modalRef.current) return;
-      const focusableElements = modalRef.current.querySelectorAll(FOCUSABLE_SELECTOR);
-      /* v8 ignore next -- defensive: modal always has focusable buttons */
-      if (focusableElements.length === 0) return;
-      const firstElement = focusableElements[0] as HTMLElement;
-      const lastElement = focusableElements[focusableElements.length - 1] as HTMLElement;
+    const handleKeyDown = useCallback((e: React.KeyboardEvent<HTMLDivElement>) => {
+      if (e.key !== 'Tab') return;
+      const focusableElements = e.currentTarget.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR);
+      const firstElement = focusableElements[0];
+      const lastElement = focusableElements[focusableElements.length - 1];
 
       if (e.shiftKey) {
-        /* v8 ignore next 3 -- focus trap: jsdom activeElement tracking is unreliable */
         if (document.activeElement === firstElement) {
           e.preventDefault();
           lastElement.focus();
         }
       } else {
-        /* v8 ignore next 3 -- focus trap: jsdom activeElement tracking is unreliable */
         if (document.activeElement === lastElement) {
           e.preventDefault();
           firstElement.focus();
@@ -152,7 +145,6 @@ const ServiceModal: React.FC<ServiceModalProps> = memo(
         role="dialog"
         aria-modal="true"
         aria-label={service?.title}
-        ref={modalRef}
         onKeyDown={handleKeyDown}
       >
         <div className="flex items-center justify-center min-h-screen px-4 py-8">

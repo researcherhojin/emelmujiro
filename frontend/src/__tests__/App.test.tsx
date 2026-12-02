@@ -236,6 +236,15 @@ describe('App', () => {
     });
   });
 
+  it('opens the English privacy policy directly', async () => {
+    setUrl('/en/privacy');
+    const { default: App } = await import('../App');
+    await act(async () => {
+      render(<App />);
+    });
+    expect(await screen.findByRole('heading', { name: 'privacy.title' })).toBeVisible();
+  });
+
   it('renders NotFound for unknown routes', async () => {
     setUrl('/some/unknown/route');
     const { default: App } = await import('../App');

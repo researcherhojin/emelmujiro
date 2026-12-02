@@ -107,27 +107,32 @@ describe('BlogComments', () => {
     expect(screen.queryByText('Great article!')).not.toBeInTheDocument();
   });
 
-  it('keeps refreshed comments when the initial read finishes last', async () => {
-    let finish!: (response: { data: typeof mockCommentsData }) => void;
-    mockGetComments.mockImplementationOnce(
-      () =>
-        new Promise((resolve) => {
-          finish = resolve;
-        })
-    );
-    mockGetComments.mockResolvedValueOnce({ data: mockCommentsData });
-    render(<BlogComments postId="1" />);
-    fireEvent.change(screen.getByPlaceholderText('blog.namePlaceholder'), {
-      target: { value: 'Reader' },
-    });
-    fireEvent.change(screen.getByPlaceholderText('blog.commentPlaceholder'), {
-      target: { value: 'Great article!' },
-    });
-    fireEvent.click(screen.getByText('blog.writeComment'));
-    await screen.findByText('Great article!');
-    await act(async () => finish({ data: [] }));
-    expect(screen.getByText('Great article!')).toBeInTheDocument();
-  });
+  it.each(['success', 'failure'])(
+    'keeps refreshed comments after a late initial %s',
+    async (outcome) => {
+      let finish!: () => void;
+      mockGetComments.mockImplementationOnce(
+        () =>
+          new Promise((resolve, reject) => {
+            finish = () =>
+              outcome === 'success' ? resolve({ data: [] }) : reject(new Error('Old read failed'));
+          })
+      );
+      mockGetComments.mockResolvedValueOnce({ data: mockCommentsData });
+      render(<BlogComments postId="1" />);
+      fireEvent.change(screen.getByPlaceholderText('blog.namePlaceholder'), {
+        target: { value: 'Reader' },
+      });
+      fireEvent.change(screen.getByPlaceholderText('blog.commentPlaceholder'), {
+        target: { value: 'Great article!' },
+      });
+      fireEvent.click(screen.getByText('blog.writeComment'));
+      await screen.findByText('Great article!');
+      await act(async () => finish());
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+      expect(screen.getByText('Great article!')).toBeInTheDocument();
+    }
+  );
 
   it.each(['comment', 'reply'] as const)(
     'submits a pending %s only once and retains later edits',

@@ -399,6 +399,7 @@ describe('BlogContext', () => {
       const first = result.current.fetchPostById('first');
       result.current.clearCurrentPost();
       pendingList = result.current.fetchPosts(1);
+      result.current.clearCurrentPost();
       resolveDetail({ data: { slug: 'first' } });
       await first;
     });

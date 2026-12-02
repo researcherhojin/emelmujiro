@@ -260,7 +260,9 @@ describe('analytics', () => {
 
       const { trackPageView } = await import('../analytics');
 
+      fetchSpy.mockRejectedValueOnce(new Error('Offline'));
       trackPageView('/test');
+      await Promise.resolve();
 
       expect(fetchSpy).toHaveBeenCalledTimes(1);
       const [url, options] = fetchSpy.mock.calls[0];

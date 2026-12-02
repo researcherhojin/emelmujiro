@@ -75,12 +75,14 @@ const mockPosts: BlogPost[] = [
   },
 ];
 
+let listLoading = false;
+
 // Mock BlogContext to inject posts directly
 vi.mock('../../../contexts/BlogContext', () => ({
   useBlog: () => ({
     posts: mockPosts,
     currentPost: null,
-    loading: false,
+    loading: listLoading,
     error: null,
     totalPages: 1,
     currentPage: 1,
@@ -110,6 +112,7 @@ const renderWithProviders = (component: React.ReactElement) => {
 
 describe('BlogSearch', () => {
   beforeEach(() => {
+    listLoading = false;
     vi.clearAllMocks();
     localStorage.clear();
     i18nState.lang = 'ko';
@@ -176,7 +179,21 @@ describe('BlogSearch', () => {
     expect(onSearch).toHaveBeenLastCalledWith(mockPosts);
   });
 
+  it('disables page requests while the query changes and resets pagination on clear', () => {
+    const onPaginationChange = vi.fn();
+    vi.mocked(api.searchBlogPosts).mockReturnValueOnce(new Promise<never>(() => {}));
+    renderWithProviders(<BlogSearch onPaginationChange={onPaginationChange} />);
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'pending' } });
+    const pending = onPaginationChange.mock.calls[0][0];
+    expect(pending.total).toBe(1);
+    pending.goTo(2);
+    expect(api.searchBlogPosts).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole('button', { name: 'blog.clearSearch' }));
+    expect(onPaginationChange).toHaveBeenLastCalledWith(null);
+  });
+
   it('pages English search results, keeping the current page available after a failed request', async () => {
+    listLoading = true;
     i18nState.lang = 'en';
     const search = vi.mocked(api.searchBlogPosts);
     const response = (post: BlogPost) => ({

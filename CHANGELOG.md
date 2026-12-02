@@ -8,6 +8,8 @@ Retiring the release number is not a statement about API compatibility. `backend
 
 ## Merged since [1.0.0]
 
+- test(frontend): measure the app entry point and cover startup, stale blog responses, pagination and keyboard focus without V8 ignore directives.
+
 - docs(repo): document deployment conflicts, Dependabot rescans, installation token compatibility and the Umami builder’s Terser patch.
 
 - fix(umami): update the builder lock to Terser 5.51.3 for [GHSA-6jpm-p5cq-9q44](https://github.com/advisories/GHSA-6jpm-p5cq-9q44).

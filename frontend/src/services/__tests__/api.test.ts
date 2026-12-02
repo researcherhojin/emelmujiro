@@ -83,6 +83,13 @@ describe('API Service', () => {
       expect(result.data.results.length).toBeGreaterThan(0);
     });
 
+    it('filters the full mock catalog before paginating', async () => {
+      const { api } = await import('../api');
+      const response = await api.getBlogPosts(1, 1, 'Education');
+      expect(response.data.count).toBe(1);
+      expect(response.data.results.map((post) => post.category)).toEqual(['Education']);
+    });
+
     it('should fetch single blog post via mock API', async () => {
       // In test environment, USE_MOCK_API is true so mock data is returned
       const { api } = await import('../api');

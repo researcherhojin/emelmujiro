@@ -29,11 +29,15 @@ export default defineConfig({
     unstubGlobals: true, // Restore global stubs after each test
     coverage: {
       provider: 'v8',
+      include: ['src/**/*.{ts,tsx}'],
       reporter: ['text', 'json', 'html', 'lcov'],
       exclude: [
         'node_modules/',
+        '**/__tests__/**',
+        '**/*.test.{ts,tsx}',
+        '**/*.spec.{ts,tsx}',
         'src/setupTests.ts',
-        'src/test-utils/index.ts',
+        'src/test-utils/**',
         'src/constants/index.ts',
         '**/*.d.ts',
         '**/*.config.*',
