@@ -2,6 +2,14 @@ import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import LanguageDetector from 'i18next-browser-languagedetector';
 import { urlPrefixLookup } from './utils/urlPrefixLookup';
+import {
+  BUSINESS_NUMBER,
+  CONTACT_EMAIL,
+  CONTACT_PHONE,
+  CONTACT_PHONE_INTL,
+  REPRESENTATIVE_NAME_EN,
+  REPRESENTATIVE_NAME_KO,
+} from './utils/constants';
 
 import koTranslation from './i18n/locales/ko.json';
 import enTranslation from './i18n/locales/en.json';
@@ -44,6 +52,14 @@ i18n
 
     interpolation: {
       escapeValue: false,
+      defaultVariables: {
+        contactEmail: CONTACT_EMAIL,
+        contactPhone: CONTACT_PHONE,
+        contactPhoneIntl: CONTACT_PHONE_INTL,
+        representativeNameKo: REPRESENTATIVE_NAME_KO,
+        representativeNameEn: REPRESENTATIVE_NAME_EN,
+        businessNumber: BUSINESS_NUMBER,
+      },
     },
 
     // URL prefix takes highest priority for language detection.

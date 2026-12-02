@@ -95,20 +95,12 @@ Thumbs.db
 # Husky
 .husky/_
 
-# Claude settings — local-only, EXCEPT shared path-scoped rules (operational docs, must travel with the repo like CLAUDE.md)
-# and the shared guard hooks + the settings.json that wires them (settings.local.json stays per-machine)
-.claude/*
-!.claude/rules/
-!.claude/hooks/
-!.claude/settings.json
-# Shared workflow: the /intent and gotchas skills and the intent-reviewer subagent. Other skills under .claude/skills/ are per-machine installs and stay ignored.
-!.claude/agents/
-/.claude/agents/*
-!/.claude/agents/intent-reviewer.md
-!.claude/skills/
-.claude/skills/*
-!.claude/skills/intent/
-!.claude/skills/gotchas/
+# Agent / AI configuration and internal operational docs — never tracked
+CLAUDE.md
+AGENTS.md
+GEMINI.md
+.claude/
+docs/intents/
 
 # Internal-only notes — never tracked
 .private/

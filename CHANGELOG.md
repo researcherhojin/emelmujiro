@@ -8,6 +8,9 @@ Retiring the release number is not a statement about API compatibility. `backend
 
 ## Merged since [1.0.0]
 
+- fix(security): resolve Dependabot alerts #23–#27 and the `ws` high advisory by raising root `minimatch` to `11.0.10`, updating `ws` to a patched `8.x` release, and rebuilding `docker/umami/pnpm-lock.yaml` with `minimatch` `11.0.9` and `tar` `8.0.4`.
+- chore(repo): gitignore and untrack local agent and internal operational docs (`CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `.claude/`, `docs/intents/`), extract frontend contact and business identity fields into `VITE_*` environment variables with `.env.local` / `.env.production.local` loading, and remove dead internal links from public docs.
+
 - docs(repo): link official Codex `AGENTS.md` and Claude Code memory guidance in `AGENTS.md`, `CLAUDE.md`, and `README.md`; record the 2026-12-02 HSTS and `check --deploy` review in `docs/intents/infra/hsts.md` and the Google Forms email-collection checklist in `docs/intents/contact/replace-google-form.md`.
 
 - docs(repo): align `CLAUDE.md` and `CONTRIBUTING.md` with the `@AGENTS.md` import and remove the remaining `#deployment-checks` fragment from Gotcha #17 in `CLAUDE.md`.

@@ -14,9 +14,9 @@ The builder uses Next 16.4.6, sharp 0.35.5 and shell-quote 1.11.0.
 Build dependency fixes also cover MCP server and client 2.3.0, brace-expansion
 1.1.21, 2.1.7 and 5.0.12, fast-uri 3.1.9, source-map-js 1.2.2,
 postcss-selector-parser 7.1.6, undici 8.12.2, serialize-javascript 7.1.3,
-zod 4.6.7, vite 8.1.6, vitest 4.1.12, minimatch 11.0.3 for older callers
-and minimatch 11.0.9 through glob 14.0.7
-(GHSA-g3hv-75wg-m249, GHSA-3g3m-2fjr-6pw4). `@redocly/openapi-core` 1.34.19 is
+zod 4.6.7, vite 8.1.6, vitest 4.1.12, tar 8.0.4 and minimatch 11.0.9
+(GHSA-g3hv-75wg-m249, GHSA-3g3m-2fjr-6pw4, GHSA-cf2h-pxjq-68xw,
+GHSA-hqmv-qgp3-jx75, GHSA-25mm-r35j-6hgm). `@redocly/openapi-core` 1.34.19 is
 patched to import minimatch 11's named export. Both dependency
 graphs retain upstream's deepmerge-ts 8.0.2 and mysql2 3.23.1 security overrides,
 and both force effect 3.22.1 (GHSA-7589-6fvf-x4pw, #818): `@prisma/config`
@@ -35,7 +35,7 @@ lock contains no deepmerge package.
 The builder lock includes picomatch 4.0.4 and 4.0.5. GitHub withdrew
 GHSA-fc5q-39xc-vjpf, and a fresh Trivy scan of the builder lock cleared both
 advisory IDs without an ignore entry on 2026-11-22. The copy compiled into Next
-has no version for an image scan to match. [GitHub advisory](https://github.com/advisories/GHSA-fc5q-39xc-vjpf) · [#806 alarm history](../../docs/intents/infra/security-operations.md#alarm-history)
+has no version for an image scan to match. [GitHub advisory](https://github.com/advisories/GHSA-fc5q-39xc-vjpf)
 The upstream Dockerfile's separate runtime install omitted those overrides; this
 recipe gives that install its own frozen lockfile. Runtime contains no global
 npm, pnpm or Yarn installation, and no curl: the Compose healthcheck uses BusyBox
@@ -78,8 +78,7 @@ npm run security:images
 npm run security:report
 ```
 
-Keep the summary and Trivy reports in the private location documented in the
-[security runbook](../../docs/intents/infra/security-monitoring.md#manual-operation).
+Keep the summary and Trivy reports in `backend/logs/security/` (gitignored).
 
 ## Database verification
 

@@ -28,7 +28,6 @@ docs:
   - changed-files:
       - any-glob-to-any-file:
           - "*.md"
-          - "CLAUDE.md"
           - "CONTRIBUTING.md"
 
 config:

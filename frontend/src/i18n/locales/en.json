@@ -84,8 +84,8 @@
     "businessInfo": {
       "representative": "CEO",
       "businessNumber": "Business Registration No.",
-      "representativeName": "Hojin Lee",
-      "businessNumberValue": "174-29-01733"
+      "representativeName": "{{representativeNameEn}}",
+      "businessNumberValue": "{{businessNumber}}"
     }
   },
   "contact": {
@@ -100,7 +100,7 @@
     },
     "info": {
       "email": "contact@emelmujiro.com",
-      "phone": "+82 10-7279-0380",
+      "phone": "{{contactPhoneIntl}}",
       "address": "Gangnam-gu, Seoul",
       "emailLabel": "Email",
       "phoneLabel": "Phone",
@@ -183,7 +183,7 @@
   "profilePage": {
     "seoTitle": "Teaching History",
     "seoDescription": "Emelmujiro's AI education & consulting track record. 50+ programs delivered over 5 years for Samsung, LG, Hyundai, SK Telecom, government agencies and universities.",
-    "seoKeywords": "Hojin Lee, AI expert, AI Agent, Computer Vision, RAG, MCP, Vibe Coding, startup mentoring, Emelmujiro CEO, AI education, AI consulting",
+    "seoKeywords": "{{representativeNameEn}}, AI expert, AI Agent, Computer Vision, RAG, MCP, Vibe Coding, startup mentoring, Emelmujiro CEO, AI education, AI consulting",
     "backToMain": "Back to Home"
   },
   "notFound": {
@@ -359,8 +359,8 @@
     "translationOutdated": "The English translation is older than the Korean text, so the English page currently shows the Korean original. Update the translation in Django admin, or confirm it there with the \"번역이 여전히 유효함\" (translation still valid) action."
   },
   "seo": {
-    "personName": "Hojin Lee",
-    "personAlternateName": "Hojin Lee",
+    "personName": "{{representativeNameEn}}",
+    "personAlternateName": "{{representativeNameEn}}",
     "personJobTitle": "AI Education & Consulting Expert / IT Startup Mentor / CEO at Emelmujiro",
     "contactType": "Customer Service",
     "countryName": "South Korea",
@@ -671,7 +671,7 @@
     },
     "officer": {
       "title": "Privacy Officer",
-      "content": "The Company designates the following Privacy Officer to oversee personal information processing and handle complaints and remedies related to personal information.\n\n[Privacy Officer]\n• Name: Hojin Lee\n• Position: CEO\n• Email: contact@emelmujiro.com\n• Phone: +82 10-7279-0380\n\nData subjects may direct all inquiries, complaints, and remedy requests related to personal information protection to the Privacy Officer."
+      "content": "The Company designates the following Privacy Officer to oversee personal information processing and handle complaints and remedies related to personal information.\n\n[Privacy Officer]\n• Name: {{representativeNameEn}}\n• Position: CEO\n• Email: {{contactEmail}}\n• Phone: {{contactPhoneIntl}}\n\nData subjects may direct all inquiries, complaints, and remedy requests related to personal information protection to the Privacy Officer."
     },
     "remedies": {
       "title": "Remedies for Rights Infringement",

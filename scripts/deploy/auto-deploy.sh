@@ -136,9 +136,10 @@ npm ci --prefer-offline --no-audit
 # Frontend build (nginx volume mount → live immediately, no container restart)
 echo "$LOG_PREFIX Building frontend..."
 cd frontend
-# Load frontend env vars from file (not committed to git)
+# Load frontend env vars from .env.production and gitignored .env.production.local
 # Use read loop instead of source to prevent shell expansion injection
-if [ -f "$REPO_DIR/frontend/.env.production" ]; then
+for _env_file in "$REPO_DIR/frontend/.env.production" "$REPO_DIR/frontend/.env.production.local"; do
+  [ -f "$_env_file" ] || continue
   while IFS= read -r line || [ -n "$line" ]; do
     # Skip comments, empty lines, and lines without '='
     [[ -z "$line" || "$line" =~ ^[[:space:]]*# ]] && continue
@@ -154,8 +155,8 @@ if [ -f "$REPO_DIR/frontend/.env.production" ]; then
     value="${value%\'}"
     value="${value#\'}"
     export "$key=$value"
-  done < "$REPO_DIR/frontend/.env.production"
-fi
+  done < "$_env_file"
+done
 # Ensure Playwright Chromium is installed — required by scripts/prerender.ts
 # which runs headless Chromium to snapshot each route as static HTML. Idempotent:
 # no-op if the matching browser version is already cached.

@@ -8,7 +8,7 @@ Fork → clone → follow [README — Getting Started](README.md#getting-started
 
 ## Where the rules live
 
-**[CLAUDE.md](CLAUDE.md) is the single source of truth** for operational rules — architecture invariants, CI constraints, gotchas — with domain rules in [`.claude/rules/`](.claude/rules/) and the shared agent entry point in [AGENTS.md](AGENTS.md) (imported by `CLAUDE.md`). Start with its `Quick Orientation` block. This file is only the contributor checklist; the "why" behind each item lives there.
+This file and [README.md](README.md) document the public contributor workflow, testing commands, and repository conventions. Agent configurations and internal operational notes (`CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `.claude/`, `docs/intents/`, `.private/`) are gitignored and stay local-only.
 
 ## Workflow checklist
 
@@ -29,12 +29,12 @@ Fork → clone → follow [README — Getting Started](README.md#getting-started
 
 ## Testing
 
-See the [README commands](README.md#useful-commands) and [single-test invocations](CLAUDE.md#commands). Use `DATABASE_URL=""` for the default Django suite so it runs against SQLite. PostgreSQL-specific verification uses an isolated test database. [Backend testing rules](.claude/rules/backend.md#testing)
+See the [README commands](README.md#useful-commands). Use `DATABASE_URL=""` for the default Django suite so it runs against SQLite. PostgreSQL-specific verification uses an isolated test database.
 
 - **Coverage** aims for 100 %; [`codecov.yml`](codecov.yml) fails below 99 % per project and 87 % on the patch.
 - **Backend test output is noisy on purpose** — negative-path tests log errors. Trust `Ran N tests` + `OK` and exit code 0.
 - **Sitemap generation**: run `node --test frontend/scripts/test-generate-sitemap.ts` from the root. API errors or incomplete pagination must abort generation without replacing the existing sitemap.
-- **Security configuration changes**: use the [manual audit commands](docs/intents/infra/security-monitoring.md#manual-operation) and record the scanner results. A Docker image audit requires a host running the images to be checked.
+- **Security configuration changes**: run `npm run security:dependencies` (and `npm run security:images` on a Docker host running the images) and record the scanner results.
 - **Cookie authentication**: browser writes bootstrap a token from `GET /api/auth/csrf/` and send `X-CSRFToken`. Login and refresh also require CSRF; password changes revoke earlier tokens. Regression tests live in `backend/api/test_security.py` and `frontend/src/services/__tests__/api.csrf.test.ts`.
 - **Image uploads**: `backend/api/validators.py` decodes uploaded JPEG, PNG and GIF files and caps frame dimensions, total pixels and animation frames. Add real encoded fixtures for changes; upload API regression tests are in `backend/api/test_upload_security.py`.
 - **Container images.** Build the changed recipe from the repository root, then pass the same image tag to its verifier. The `Docker Images` job uses these commands in [PR checks](.github/workflows/pr-checks.yml).
@@ -72,9 +72,9 @@ The Brave project uses the installed desktop executable with the Pixel 5 viewpor
 
 ## Local-only files
 
-Keep private runbooks, host details, and personal agent instructions under `.private/` or in `*.local.md` files. Store credentials in the environment or in local credential files. Use `git check-ignore -v -- <path>` to check the rule for an untracked file and `git ls-files -- <path>` to check whether Git already tracks it. Ignore rules apply to untracked files. If a credential reaches a commit, revoke or rotate it first. [Git ignore rules](https://git-scm.com/docs/gitignore) · [GitHub sensitive data guidance](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository)
+Keep private runbooks, host details, internal planning docs, and personal agent instructions in gitignored locations (`CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `.claude/`, `docs/intents/`, `.private/`, or `*.local.md`). Store credentials and personal/business identity overrides in the environment or in gitignored local files (`frontend/.env.local`, `frontend/.env.production.local`, `backend/.env`, `backend/.env.production`). Use `git check-ignore -v -- <path>` to check the rule for an untracked file and `git ls-files -- <path>` to check whether Git already tracks it. Ignore rules apply to untracked files. If a credential reaches a commit, revoke or rotate it first. [Git ignore rules](https://git-scm.com/docs/gitignore) · [GitHub sensitive data guidance](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository)
 
-Treat `frontend/.env.production` as public build configuration. Vite can bundle `VITE_*` values into browser assets. [Vite environment variables](https://vite.dev/guide/env-and-mode#env-variables)
+Treat `frontend/.env.production` as public build configuration with empty placeholders for private overrides. Vite can bundle `VITE_*` values into browser assets. [Vite environment variables](https://vite.dev/guide/env-and-mode#env-variables)
 
 ## Questions
 

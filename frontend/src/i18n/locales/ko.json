@@ -84,8 +84,8 @@
     "businessInfo": {
       "representative": "대표",
       "businessNumber": "사업자등록번호",
-      "representativeName": "이호진",
-      "businessNumberValue": "174-29-01733"
+      "representativeName": "{{representativeNameKo}}",
+      "businessNumberValue": "{{businessNumber}}"
     }
   },
   "contact": {
@@ -100,7 +100,7 @@
     },
     "info": {
       "email": "contact@emelmujiro.com",
-      "phone": "010-7279-0380",
+      "phone": "{{contactPhone}}",
       "address": "서울특별시 강남구",
       "emailLabel": "이메일",
       "phoneLabel": "전화번호",
@@ -183,7 +183,7 @@
   "profilePage": {
     "seoTitle": "강의이력",
     "seoDescription": "에멜무지로의 AI 교육·컨설팅 강의 이력입니다. 삼성전자, LG전자, 현대건설, SKT 등 대기업부터 공공기관·대학교까지 5년간 50건 이상의 교육을 수행했습니다.",
-    "seoKeywords": "이호진, AI 전문가, AI Agent, Computer Vision, RAG, MCP, 바이브 코딩, 창업멘토링, 에멜무지로 대표, AI 교육, AI 컨설팅",
+    "seoKeywords": "{{representativeNameKo}}, AI 전문가, AI Agent, Computer Vision, RAG, MCP, 바이브 코딩, 창업멘토링, 에멜무지로 대표, AI 교육, AI 컨설팅",
     "backToMain": "메인으로 돌아가기"
   },
   "notFound": {
@@ -359,8 +359,8 @@
     "translationOutdated": "영어 번역이 한국어 원문보다 오래되어 영어 페이지에는 한국어 원문이 표시되고 있습니다. Django 관리자에서 번역을 갱신하거나 '번역이 여전히 유효함' 액션으로 확인하세요."
   },
   "seo": {
-    "personName": "이호진",
-    "personAlternateName": "이호진",
+    "personName": "{{representativeNameKo}}",
+    "personAlternateName": "{{representativeNameKo}}",
     "personJobTitle": "AI 교육·컨설팅 전문가 / IT 창업 멘토 / 에멜무지로 대표",
     "contactType": "고객 서비스",
     "countryName": "대한민국",
@@ -671,7 +671,7 @@
     },
     "officer": {
       "title": "개인정보 보호 책임자",
-      "content": "회사는 개인정보 처리에 관한 업무를 총괄하여 책임지고, 개인정보 처리와 관련한 정보주체의 불만처리 및 피해구제 등을 위하여 아래와 같이 개인정보 보호 책임자를 지정하고 있습니다.\n\n[개인정보 보호 책임자]\n• 성명: 이호진\n• 직위: 대표\n• 이메일: contact@emelmujiro.com\n• 전화: 010-7279-0380\n\n정보주체는 회사의 서비스를 이용하면서 발생한 모든 개인정보 보호 관련 문의, 불만처리, 피해구제 등에 관한 사항을 개인정보 보호 책임자에게 문의하실 수 있습니다."
+      "content": "회사는 개인정보 처리에 관한 업무를 총괄하여 책임지고, 개인정보 처리와 관련한 정보주체의 불만처리 및 피해구제 등을 위하여 아래와 같이 개인정보 보호 책임자를 지정하고 있습니다.\n\n[개인정보 보호 책임자]\n• 성명: {{representativeNameKo}}\n• 직위: 대표\n• 이메일: {{contactEmail}}\n• 전화: {{contactPhone}}\n\n정보주체는 회사의 서비스를 이용하면서 발생한 모든 개인정보 보호 관련 문의, 불만처리, 피해구제 등에 관한 사항을 개인정보 보호 책임자에게 문의하실 수 있습니다."
     },
     "remedies": {
       "title": "권익침해 구제방법",

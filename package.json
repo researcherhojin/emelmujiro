@@ -20,7 +20,7 @@
     "build": "npm run build --workspace=frontend",
     "knip": "knip",
     "prepare": "husky",
-    "spell": "cspell --no-progress \"**\" \".claude/rules/**\" \".claude/hooks/**\" \".claude/skills/intent/**\" \".claude/skills/gotchas/**\" \".claude/agents/**\" \".github/**\""
+    "spell": "cspell --no-progress \"**\" \".github/**\""
   },
   "devDependencies": {
     "@vitest/coverage-v8": "^5.1.2",
@@ -45,7 +45,7 @@
     "chromium-bidi": {
       "zod": "4.6.7"
     },
-    "minimatch": ">=11.0.1",
+    "minimatch": ">=11.0.8",
     "tmp": "0.2.7",
     "@lhci/cli": {
       "js-yaml": "4.3.2",

@@ -5,6 +5,12 @@ interface ImportMetaEnv {
   readonly VITE_API_URL: string;
   readonly VITE_UMAMI_HOST: string;
   readonly VITE_UMAMI_WEBSITE_ID: string;
+  readonly VITE_CONTACT_EMAIL?: string;
+  readonly VITE_CONTACT_PHONE?: string;
+  readonly VITE_CONTACT_PHONE_INTL?: string;
+  readonly VITE_REPRESENTATIVE_NAME_KO?: string;
+  readonly VITE_REPRESENTATIVE_NAME_EN?: string;
+  readonly VITE_BUSINESS_NUMBER?: string;
 }
 
 interface ImportMeta {

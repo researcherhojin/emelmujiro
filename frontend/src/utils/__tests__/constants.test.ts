@@ -18,5 +18,13 @@ describe('constants', () => {
       expect(typeof constants.CONTACT_EMAIL).toBe('string');
       expect(constants.CONTACT_EMAIL).toContain('@');
     });
+
+    it('should have phone, representative name, and business number defined', () => {
+      expect(constants.CONTACT_PHONE).toBeTruthy();
+      expect(constants.CONTACT_PHONE_INTL).toBeTruthy();
+      expect(constants.REPRESENTATIVE_NAME_KO).toBeTruthy();
+      expect(constants.REPRESENTATIVE_NAME_EN).toBeTruthy();
+      expect(constants.BUSINESS_NUMBER).toBeTruthy();
+    });
   });
 });

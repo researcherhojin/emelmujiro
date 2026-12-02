@@ -1,5 +1,6 @@
 // Temporary blog data (can be replaced with API later)
 import logger from '../utils/logger';
+import { REPRESENTATIVE_NAME_KO } from '../utils/constants';
 import { BlogPost } from '../types';
 
 export const blogPosts: BlogPost[] = [
@@ -20,7 +21,7 @@ export const blogPosts: BlogPost[] = [
 
 ### 미래 전망
 앞으로 AI는 더욱 정교해지고 인간과 자연스럽게 협업하는 시대가 올 것입니다. 윤리적인 AI 개발과 규제가 중요한 과제가 될 것입니다.`,
-    author: '이호진',
+    author: REPRESENTATIVE_NAME_KO,
     date: '2024-01-15',
     created_at: '2024-01-15T09:00:00Z',
     updated_at: '2024-01-15T09:00:00Z',
@@ -53,7 +54,7 @@ export const blogPosts: BlogPost[] = [
 - Codecademy, freeCodeCamp
 - 백준, 프로그래머스 (알고리즘 연습)
 - GitHub (포트폴리오 관리)`,
-    author: '이호진',
+    author: REPRESENTATIVE_NAME_KO,
     date: '2024-01-10',
     created_at: '2024-01-10T09:00:00Z',
     updated_at: '2024-01-10T09:00:00Z',
@@ -87,7 +88,7 @@ export const blogPosts: BlogPost[] = [
 - **React**: 여전히 강세, Server Components 주목
 - **Vue 3**: Composition API 성숙
 - **Svelte/SvelteKit**: 빠른 성장세`,
-    author: '이호진',
+    author: REPRESENTATIVE_NAME_KO,
     date: '2024-01-05',
     created_at: '2024-01-05T09:00:00Z',
     updated_at: '2024-01-05T09:00:00Z',
@@ -117,7 +118,7 @@ export const blogPosts: BlogPost[] = [
 - **장점**: 완전한 프레임워크, TypeScript 기본
 - **단점**: 복잡성, 큰 번들 크기
 - **적합한 경우**: 엔터프라이즈 앱, 대규모 팀`,
-    author: '이호진',
+    author: REPRESENTATIVE_NAME_KO,
     date: '2024-01-20',
     created_at: '2024-01-20T09:00:00Z',
     updated_at: '2024-01-20T09:00:00Z',
@@ -152,7 +153,7 @@ export const blogPosts: BlogPost[] = [
 - 확장성과 유연성
 - 빠른 배포 사이클
 - 장애 격리`,
-    author: '이호진',
+    author: REPRESENTATIVE_NAME_KO,
     date: '2024-01-18',
     created_at: '2024-01-18T09:00:00Z',
     updated_at: '2024-01-18T09:00:00Z',
@@ -193,7 +194,7 @@ function greetUser(user: User): string {
 2. 인터페이스와 타입 별칭
 3. 제네릭
 4. 고급 타입`,
-    author: '이호진',
+    author: REPRESENTATIVE_NAME_KO,
     date: '2024-01-12',
     created_at: '2024-01-12T09:00:00Z',
     updated_at: '2024-01-12T09:00:00Z',

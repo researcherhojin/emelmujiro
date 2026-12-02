@@ -85,7 +85,7 @@ Install Playwright's Chromium before building the frontend and rerun the install
 npm run build
 ```
 
-For a Compose stack, create the root `.env` from `.env.example` and replace the two Umami credential placeholders with URL-safe values. Supply Django settings separately in the gitignored `backend/.env.production`. The macOS bootstrap prepares local development settings. [Docker Compose interpolation](https://docs.docker.com/compose/how-tos/environment-variables/variable-interpolation/) · [Backend deployment rules](.claude/rules/backend.md#deployment)
+For a Compose stack, create the root `.env` from `.env.example` and replace the two Umami credential placeholders with URL-safe values. Supply Django settings separately in the gitignored `backend/.env.production`. Override frontend contact and business identity variables (`VITE_CONTACT_PHONE`, `VITE_CONTACT_PHONE_INTL`, `VITE_REPRESENTATIVE_NAME_KO`, `VITE_REPRESENTATIVE_NAME_EN`, `VITE_BUSINESS_NUMBER`) in the gitignored `frontend/.env.local` (development) or `frontend/.env.production.local` (production deploy host). The macOS bootstrap prepares local development settings. [Docker Compose interpolation](https://docs.docker.com/compose/how-tos/environment-variables/variable-interpolation/)
 
 ### Useful Commands
 
@@ -101,12 +101,11 @@ make health                # Check Compose health, resources, endpoints and rece
 npm run security:dependencies  # Audit npm dependencies and scan all four lock files
 
 # From frontend/: npm run validate (lint + type-check + coverage) and npm run test:e2e (Playwright).
-# Single-test, serve:build, bundle-analysis, route-check and visual-diff commands are listed once, in CLAUDE.md → Commands.
 ```
 
 For Mobile Chrome, Mobile Safari, and optional Brave emulation, see the [mobile browser checks](CONTRIBUTING.md#mobile-browser-checks).
 
-The dependency audit includes development dependencies. Run `npm run security:setup` to install the pinned Trivy binary and `npm run security:images` on the Docker host to scan its running images. Detailed reports stay in `backend/logs/security/`. [Security runbook](docs/intents/infra/security-monitoring.md#manual-operation) · [npm audit documentation](https://docs.npmjs.com/cli/v11/commands/npm-audit/) · [Trivy vulnerability scanning](https://trivy.dev/docs/latest/guide/scanner/vulnerability/)
+The dependency audit includes development dependencies. Run `npm run security:setup` to install the pinned Trivy binary and `npm run security:images` on the Docker host to scan its running images. Detailed reports stay in `backend/logs/security/`. [npm audit documentation](https://docs.npmjs.com/cli/v11/commands/npm-audit/) · [Trivy vulnerability scanning](https://trivy.dev/docs/latest/guide/scanner/vulnerability/)
 
 ### Deployment checks
 
@@ -116,7 +115,7 @@ The dependency audit includes development dependencies. Run `npm run security:se
    make ps
    ```
 
-2. **Review recent logs.** The command samples up to 200 retained lines per service container from the last 24 hours. Look for startup errors and HTTP `5xx` responses. For Django's separate rotating file logs, see the CI operations rules. [Docker Compose logs](https://docs.docker.com/reference/cli/docker/compose/logs/) · [Operational logs](.claude/rules/ci.md#ci-and-repo-automation-rules)
+2. **Review recent logs.** The command samples up to 200 retained lines per service container from the last 24 hours. Look for startup errors and HTTP `5xx` responses. [Docker Compose logs](https://docs.docker.com/reference/cli/docker/compose/logs/)
 
    ```bash
    docker compose logs --since 24h --tail 200 backend frontend umami umami-db
@@ -133,7 +132,7 @@ The dependency audit includes development dependencies. Run `npm run security:se
    curl -fsS https://api.emelmujiro.com/api/health/
    ```
 
-4. **After deploying article preview changes, check a published article.** Open a post from `/insights` and inspect its page source. The title, `og:title` and canonical URL should agree with the rendered page. For a current English translation, repeat on the English URL. If the translation is missing or stale, the English page should point to the Korean canonical. [Article routing and preview checks](.claude/rules/frontend-build.md#frontend-build-rules)
+4. **After deploying article preview changes, check a published article.** Open a post from `/insights` and inspect its page source. The title, `og:title` and canonical URL should agree with the rendered page. For a current English translation, repeat on the English URL. If the translation is missing or stale, the English page should point to the Korean canonical.
 
 5. **After an analytics database upgrade, verify PostgreSQL separately.** Check the running server version and follow the release's instructions for any affected indexes. [Umami database verification](docker/umami/README.md#database-verification)
 
@@ -148,28 +147,27 @@ The dependency audit includes development dependencies. Run `npm run security:se
 - **Application data and analytics.** Django stores application data in SQLite. nginx forwards the tracker endpoint to Umami, which stores analytics in PostgreSQL 15.
 - **Deployment.** GitHub Actions tests the commit and calls the deploy webhook. The host builds the frontend and backend. Django applies migrations at startup, and the public health endpoint reports the deployed commit.
 
-[Cloudflare Tunnel documentation](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/) · [Deployment rules](.claude/rules/backend.md#deployment) · [Umami image recipe](docker/umami/README.md)
+[Cloudflare Tunnel documentation](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/) · [Umami image recipe](docker/umami/README.md)
 
 ## Key features
 
 - **Bilingual routes.** Korean pages use the default URLs. English pages use `/en`.
 - **Teaching history.** Browse 47 entries from 2022–2026 and filter by four organization types.
-- **Insights.** Rich-text posts support images, likes, and threaded comments. English pages show current translations and fall back to Korean. [Blog API rules](.claude/rules/backend.md#architecture)
+- **Insights.** Rich-text posts support images, likes, and threaded comments. English pages show current translations and fall back to Korean.
 - **Authentication.** HttpOnly JWT cookies, CSRF protection, and token revocation after password changes. [Authentication tests](CONTRIBUTING.md#testing)
 - **Testimonials.** Two scrolling rows feature enterprise and 고용노동부 K-디지털 reviews.
-- **Monitoring and error recovery.** Self-hosted Umami analytics and scheduled Docker health checks. React shows a localized retry screen after rendering errors. [Operations runbook](docs/intents/infra/security-monitoring.md#manual-operation)
-- **SEO and performance.** The build prerenders 10 static routes. Published articles supply sharing metadata from the current public record on each HTML request. The multilingual sitemap updates at build time. CI checks bundle size and runs Lighthouse. [Build and SEO rules](.claude/rules/frontend-build.md)
-- **Security.** The app sanitizes blog HTML and validates uploads. Scheduled checks audit dependencies and running images. The backup producer checks SQLite, media and an isolated analytics restore. The offsite pull checks the decrypted inventory, file hashes and SQLite integrity before recording a receipt. [Backend security](.claude/rules/backend.md#security) · [Security operations](docs/intents/infra/security-operations.md)
+- **Monitoring and error recovery.** Self-hosted Umami analytics and scheduled Docker health checks. React shows a localized retry screen after rendering errors.
+- **SEO and performance.** The build prerenders 10 static routes. Published articles supply sharing metadata from the current public record on each HTML request. The multilingual sitemap updates at build time. CI checks bundle size and runs Lighthouse.
+- **Security.** The app sanitizes blog HTML and validates uploads. Scheduled checks audit dependencies and running images. The backup producer checks SQLite, media and an isolated analytics restore. The offsite pull checks the decrypted inventory, file hashes and SQLite integrity before recording a receipt.
 - **Privacy policy.** Korean and English pages cover collection, retention, and user rights at `/privacy` and `/en/privacy`.
 - **Tests.** Vitest (1285 tests), Django unittest (458 tests), Node sitemap regression tests (12 tests), and Playwright E2E (5 default profiles). PR CI runs Chromium. The Firefox compatibility workflow runs on demand on Ubuntu. [Local browser checks](CONTRIBUTING.md#mobile-browser-checks)
-- **CI/CD.** GitHub Actions checks pull requests, deploys verified `main` commits, and monitors deployment drift. [CI and deployment rules](.claude/rules/ci.md)
+- **CI/CD.** GitHub Actions checks pull requests, deploys verified `main` commits, and monitors deployment drift.
 
 ## Documentation
 
-- [Contributing](CONTRIBUTING.md), [shared agent guidelines](AGENTS.md), and [Claude Code operational rules](CLAUDE.md) (imports `AGENTS.md`)
-- [Frontend](.claude/rules/frontend.md), [build and routing](.claude/rules/frontend-build.md), and [backend](.claude/rules/backend.md)
-- [CI and deployment](.claude/rules/ci.md), [security operation history](docs/intents/infra/security-operations.md#alarm-history), and [Umami image recipe](docker/umami/README.md)
-- [Module intents and their statuses](docs/intents/README.md#modules)
+- [Contributing](CONTRIBUTING.md)
+- [Changelog](CHANGELOG.md)
+- [Umami image recipe](docker/umami/README.md)
 - [Security reporting contact](https://emelmujiro.com/.well-known/security.txt)
 
 ## License
