@@ -8,6 +8,8 @@ Retiring the release number is not a statement about API compatibility. `backend
 
 ## Merged since [1.0.0]
 
+- fix(ci): check out the event’s pull request head for commit and changelog checks after a delayed run.
+
 - fix(security): locate the triage executable on the restricted system path and log process launch errors.
 
 - fix(security): retry scheduled checks during maintenance lock contention and attribute watchdog failures to the verification step.

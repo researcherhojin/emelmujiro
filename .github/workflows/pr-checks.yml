@@ -170,6 +170,7 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v7
         with:
+          ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0
 
       - name: Test commit-message checker
@@ -181,7 +182,7 @@ jobs:
       - name: Check commit messages
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          HEAD_SHA: ${{ github.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           # scripts/repo/check-commit-msg.sh is the single source of truth for the
           # accepted types and the merge/autosquash/revert/dependabot exemptions.
