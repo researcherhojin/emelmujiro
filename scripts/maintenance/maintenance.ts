@@ -1,7 +1,7 @@
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { acquireLock } from './lock.ts';
+import { acquireLock, acquireSecurityLock } from './lock.ts';
 import { REPO_ROOT } from '../shared/paths.ts';
 import { ensurePrivateDir, writePrivate } from '../shared/private-fs.ts';
 
@@ -32,7 +32,8 @@ if (operation === 'check') {
       JSON.stringify({ startedAt: new Date().toISOString() })
     );
   }
-  const release = acquireLock(lock, operation);
+  const release =
+    operation === 'security' ? await acquireSecurityLock(lock) : acquireLock(lock, operation);
   const owner = JSON.parse(fs.readFileSync(lock, 'utf8'));
   const [binary, args] = commands[operation];
   let interrupted = false;

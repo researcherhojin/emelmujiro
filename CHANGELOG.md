@@ -8,6 +8,8 @@ Retiring the release number is not a statement about API compatibility. `backend
 
 ## Merged since [1.0.0]
 
+- fix(security): retry scheduled checks during maintenance lock contention and attribute watchdog failures to the verification step.
+
 - test(frontend): measure the app entry point and cover startup, stale blog responses, pagination and keyboard focus without V8 ignore directives.
 
 - docs(repo): document deployment conflicts, Dependabot rescans, installation token compatibility and the Umami builder’s Terser patch.

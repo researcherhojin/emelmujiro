@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { acquireLock } from '../maintenance/lock.ts';
+import { acquireLock, acquireSecurityLock } from '../maintenance/lock.ts';
 
 test('maintenance lock excludes another process, does not expire, and releases only its owner', (t) => {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'maintenance '));
@@ -25,6 +25,27 @@ test('maintenance lock excludes another process, does not expire, and releases o
   fs.writeFileSync(file, 'replacement owner');
   assert.throws(second);
   assert.equal(fs.readFileSync(file, 'utf8'), 'replacement owner');
+});
+
+test('security waits for release and leaves a persistently busy lock intact', async (t) => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'security lock '));
+  t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
+  const file = path.join(directory, 'lock');
+  const release = acquireLock(file, 'deploy');
+  const owner = fs.readFileSync(file, 'utf8');
+  let waits = 0;
+  await assert.rejects(
+    acquireSecurityLock(file, 2, async () => {
+      waits++;
+    }),
+    /exhausted/
+  );
+  assert.equal(waits, 2);
+  assert.equal(fs.readFileSync(file, 'utf8'), owner);
+  const finish = await acquireSecurityLock(file, 1, async () => release());
+  assert.equal(JSON.parse(fs.readFileSync(file, 'utf8')).operation, 'security');
+  finish();
+  assert.equal(fs.existsSync(file), false);
 });
 
 test('malformed and orphaned locks require inspection instead of unsafe automatic eviction', (t) => {
